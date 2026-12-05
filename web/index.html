@@ -7,7 +7,7 @@
 <title>Riwafex InSite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm, precise field instrument for RF engineers
    IDEA: an RF survey logbook — the floor plan is the page, readings are pinned on it
@@ -55,7 +55,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <header class="top">
-  <span class="brand">Riwafex <b>InSite</b></span>
+  <span class="brand"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="15" width="4" height="7" rx="1" fill="#D93025"/><rect x="5.5" y="11" width="4" height="11" rx="1" fill="#E9A90C"/><rect x="11" y="7" width="4" height="15" rx="1" fill="#1A9E55"/><rect x="16.5" y="3.5" width="4" height="18.5" rx="1" fill="#5FD3E0"/><rect x="22" y="0" width="4" height="22" rx="1" fill="#E7F1F3"/></svg><span dir="ltr">Riwafex <b>InSite</b></span></span>
   <span class="pname" id="pname"></span>
   <button id="btnHome" hidden>المشاريع</button>
 </header>
@@ -105,6 +105,108 @@ iframe.rep{width:100%;height:72vh;border:1px solid var(--line);border-radius:10p
 .stage.move .ant{touch-action:none;cursor:grab}
 a.btn{text-decoration:none;font-size:14px;min-height:40px}
 .stage svg.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ===== Riwafex InSite — visual system v2 =====
+   VOICE: a field instrument for RF engineers — calm, exact, nothing decorative
+   IDEA: the app behaves like a spectrum-analyser: a dark petrol bezel framing a bright measurement screen
+   PICTURE: the floor plan with its coverage map is always the hero; on the home screen a live-looking coverage tile
+   COLOUR: petrol bezel #0F2B33, mist ground #EEF2F3, white screen, teal signal accent #0B7C8E; green / amber / red only for coverage data
+   TYPE: IBM Plex Sans Arabic throughout (Arabic + Latin), tabular figures for every reading */
+:root{color-scheme:light dark;
+  --bezel:light-dark(#0F2B33,#08171C);--bezel2:light-dark(#18414C,#10272E);--bezelInk:#E7F1F3;--bezelMute:#9FBBC2;
+  --bg:light-dark(#EEF2F3,#0B181D);--card:light-dark(#FFFFFF,#102228);--ink:light-dark(#10242B,#E3EDEF);--mute:light-dark(#587077,#95AEB5);
+  --line:light-dark(#D3DDE0,#22404A);--soft:light-dark(#E5ECEE,#162E35);--acc:light-dark(#0B7C8E,#3CC3D3);--accInk:light-dark(#FFFFFF,#04232A);--accSoft:light-dark(#0B7C8E14,#3CC3D31F);
+  --g:#1A9E55;--f:#E9A90C;--p:#D93025;--na:#8A9BA1;--r:10px}
+body{font:16px/1.6 'IBM Plex Sans Arabic',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg)}
+h1{font:700 clamp(30px,4.6vw,46px)/1.12 'IBM Plex Sans Arabic',sans-serif;font-stretch:normal;letter-spacing:-.01em}
+h2{font-size:19px;font-weight:700;letter-spacing:-.005em}h3{font-size:16px;font-weight:600}
+.pt,.ant{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+
+[hidden]{display:none!important}
+/* bezel header */
+.top{background:var(--bezel);color:var(--bezelInk);border-bottom:0;padding:10px max(3vw,16px);gap:14px;box-shadow:inset 0 -3px 0 var(--acc)}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 18px/1 'IBM Plex Sans Arabic',sans-serif;letter-spacing:.01em;color:var(--bezelInk)}
+.brand b{color:#5FD3E0;font-weight:700}.brand svg{flex:none}
+.top .pname{color:var(--bezelMute);font-weight:500;font-size:15px;padding-inline-start:14px;border-inline-start:1px solid #ffffff26}
+.top button{background:transparent;color:var(--bezelInk);border-color:#ffffff3d}.top button:hover{background:#ffffff14;border-color:#ffffff66}
+
+/* controls */
+button,.btn{border-radius:8px;font-weight:500;transition:background-color .15s,border-color .15s}
+button:hover{border-color:var(--acc);color:var(--acc)}
+.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--accInk)!important;font-weight:600}
+.pri:hover{filter:brightness(1.08)}
+.dan:hover{border-color:var(--p)!important}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{border-radius:8px;border-color:var(--line);background:var(--card)}
+input:hover,select:hover,textarea:hover{border-color:var(--mute)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px var(--accSoft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.f>span{font-size:13px;font-weight:600;color:var(--mute)}
+
+/* surfaces */
+.wrap{padding-top:22px}
+.card{border-radius:var(--r);border-color:var(--line);padding:18px 18px 16px;box-shadow:none}
+.warn{border-radius:var(--r);background:light-dark(#FFF6DD,#2A2410);border-color:light-dark(#F0CE6A,#6B5718)}
+table th{color:var(--mute);font-weight:600;background:var(--soft)}table th:first-child{border-start-start-radius:6px}table th:last-child{border-start-end-radius:6px}
+td,th{border-bottom-color:var(--line)}
+.badge{font-weight:600;letter-spacing:.01em}
+.toast{background:var(--bezel);color:var(--bezelInk);border-radius:10px;box-shadow:0 10px 30px #0004}
+
+/* phase navigation */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 0 12px}
+.phases button.ph{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px 14px;min-height:64px;border-inline-end:1px solid var(--line);position:relative}
+.phases button.ph:hover{background:var(--soft)}
+.phases .ph i{grid-row:1/3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;background:var(--soft);color:var(--mute)}
+.phases .ph b{font-weight:700;font-size:15px;line-height:1.2}
+.phases .ph small{font-size:12.5px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phases .ph[aria-current=true]{background:var(--accSoft)}
+.phases .ph[aria-current=true]::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:var(--acc)}
+.phases .ph[aria-current=true] i{background:var(--acc);color:var(--accInk)}
+.phases .ph[aria-current=true] b{color:var(--acc)}
+.phases .gear{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:64px;color:var(--mute)}
+.phases .gear:hover,.phases .gear[aria-current=true]{background:var(--soft);color:var(--acc)}
+.phases .ph:focus-visible,.phases .gear:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.subtabs{display:flex;gap:4px;overflow-x:auto;margin:0 0 18px;padding:4px;background:var(--soft);border-radius:10px;width:max-content;max-width:100%}
+.subtabs button{border:0;background:transparent;min-height:38px;border-radius:7px;font-size:14px;color:var(--mute);flex:none}
+.subtabs button:hover{color:var(--ink);background:#ffffff80}
+.subtabs button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0f2b3326}
+@media(max-width:720px){.phases{grid-template-columns:repeat(4,minmax(0,1fr)) 52px}.phases button.ph{grid-template-columns:1fr;justify-items:center;text-align:center;padding:10px 4px;row-gap:4px}.phases .ph i{grid-row:auto}.phases .ph small{display:none}.phases .ph b{font-size:13px}.phases .gear{width:52px}}
+
+/* survey screen */
+.chip{border-radius:8px;min-height:40px;font-weight:500}.chip[aria-pressed=true]{background:var(--bezel);border-color:var(--bezel);color:var(--bezelInk)}
+.seg{border-radius:8px;border-color:var(--line)}.seg button[aria-pressed=true]{background:var(--bezel);color:var(--bezelInk)}
+.stageWrap{border:0;border-radius:var(--r);background:var(--bezel);padding:8px;box-shadow:inset 0 0 0 1px #ffffff14}
+.stage{border-radius:4px;overflow:hidden}
+.pt{border-radius:7px;height:26px;font-weight:700;box-shadow:0 1px 3px #0f2b3366}
+.ant{border-radius:4px;background:var(--bezel);border-color:#5FD3E0}
+.leg i{border-radius:3px}
+.dist{height:8px;border-radius:4px}
+
+/* home */
+.hero{grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;padding:30px 0 28px;margin-bottom:22px}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.hero p.lede{font-size:17px;color:var(--mute);max-width:56ch;margin:12px 0 22px}
+.hero .flow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.hero .flow li{font-size:13px;font-weight:600;color:var(--acc);background:var(--accSoft);border-radius:6px;padding:3px 10px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px}
+.tile{background:var(--bezel);border-radius:14px;padding:12px;box-shadow:0 18px 40px -18px #0f2b3380}
+.tile svg{display:block;width:100%;height:auto;border-radius:6px}
+.tile .cap{display:flex;justify-content:space-between;gap:10px;color:var(--bezelMute);font-size:12.5px;padding:10px 4px 2px}
+.tile .cap b{color:var(--bezelInk);font-weight:600}
+.plist{gap:14px}
+.pc{display:grid;gap:10px;padding:18px}
+.pc h3{font-size:18px;margin:0}
+.pc .site{color:var(--mute);font-size:14px}
+.pc .meta{margin:0;gap:16px;font-size:13.5px}
+.pc .meta span b{color:var(--ink);font-weight:700;margin-inline-end:3px}
+.pc .ops{display:flex;gap:6px;flex-wrap:wrap}
+.pc .ops span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.pc .ops span i{width:8px;height:8px;border-radius:50%}
+.homehd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.homehd h2{margin:0;font-size:18px}
+.empty{padding:44px 16px}
+.dlg{border-radius:14px}.dlg>header{padding-bottom:10px;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.tile .pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.6;transform:scale(1)}}}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -224,14 +326,38 @@ const confirmBox=(msg,okL,fn)=>modal('تأكيد',`<p>${esc(msg)}</p>`,[{l:'إل
 
 /* ---------- projects page ---------- */
 async function showProjects(){S.p=null;S.undo=[];$('#pname').textContent='';$('#btnHome').hidden=true;S.list=(await DB.all()).sort((a,b)=>b.updated-a.updated);renderProjects()}
+function homeTile(){return`<figure class="tile" style="margin:0"><svg viewBox="0 0 520 320" role="img" aria-label="مثال لخريطة تغطية طابق">
+<defs><radialGradient id="hg1"><stop offset="0" stop-color="#1A9E55" stop-opacity=".85"/><stop offset=".55" stop-color="#1A9E55" stop-opacity=".55"/><stop offset="1" stop-color="#1A9E55" stop-opacity="0"/></radialGradient>
+<radialGradient id="hg2"><stop offset="0" stop-color="#E9A90C" stop-opacity=".8"/><stop offset="1" stop-color="#E9A90C" stop-opacity="0"/></radialGradient>
+<radialGradient id="hg3"><stop offset="0" stop-color="#D93025" stop-opacity=".8"/><stop offset="1" stop-color="#D93025" stop-opacity="0"/></radialGradient>
+<pattern id="grd" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#C9D6DA" stroke-width=".6"/></pattern></defs>
+<rect width="520" height="320" fill="#F7FAFB"/><rect width="520" height="320" fill="url(#grd)"/>
+<rect x="0" y="0" width="520" height="320" fill="#E9A90C" opacity=".22"/>
+<ellipse cx="170" cy="150" rx="190" ry="150" fill="url(#hg1)"/><ellipse cx="330" cy="120" rx="140" ry="110" fill="url(#hg1)"/>
+<ellipse cx="470" cy="280" rx="120" ry="90" fill="url(#hg3)"/><ellipse cx="60" cy="290" rx="90" ry="60" fill="url(#hg2)"/>
+<g fill="none" stroke="#10242B" stroke-width="5" stroke-linejoin="round"><path d="M28 28H492V292H28Z"/></g>
+<g fill="none" stroke="#10242B" stroke-width="3"><path d="M200 28V150M200 196V292M200 196H320M368 196H492M330 28V110M330 150V196"/></g>
+<g font-family="IBM Plex Sans Arabic, sans-serif" font-size="12" fill="#587077"><text x="100" y="60">Office A</text><text x="400" y="240">Lobby</text><text x="255" y="250">Lift</text></g>
+<path d="M60 250 C120 250 120 110 180 110 S300 80 360 150 S440 250 470 250" fill="none" stroke="#10242B" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 5"/>
+<g><rect x="232" y="132" width="16" height="16" rx="3" fill="#0F2B33" stroke="#5FD3E0" stroke-width="2"/><circle class="pulse" cx="240" cy="140" r="34" fill="#5FD3E0" opacity=".3"/></g>
+<g font-family="IBM Plex Sans Arabic, sans-serif" font-weight="700" font-size="12">
+${[[110,110,'g','-78'],[290,70,'g','-84'],[420,90,'f','-97'],[150,230,'f','-99'],[455,270,'p','-112'],[370,170,'g','-88']].map(([x,y,c,v])=>`<g transform="translate(${x} ${y})"><rect x="-24" y="-13" width="48" height="26" rx="7" fill="${{g:'#1A9E55',f:'#E9A90C',p:'#D93025'}[c]}" stroke="#fff" stroke-width="2"/><text text-anchor="middle" y="4.5" fill="${c==='f'?'#10242B':'#fff'}">${v}</text></g>`).join('')}</g></svg>
+<figcaption class="cap"><span>Ground Floor · RSRP · STC</span><b>مثال للعرض</b></figcaption></figure>`}
 function renderProjects(){
   const n=S.list.length;
   $('#app').innerHTML=`
   ${DB.db?'':'<div class="warn">التخزين في هذا المتصفح غير متاح — صدّر مشاريعك كملفات حتى لا تضيع.</div>'}
-  <section class="hero"><div><p class="ltr" style="margin:0 0 6px;font-weight:600;color:var(--acc);direction:ltr;text-align:start">Survey · Design · Donor · Acceptance</p><h1>المسح المبدئي للتغطية الداخلية</h1><p class="mute">من المسح المبدئي حتى القبول: قراءات RSRP و SINR على مخطط كل طابق، اكتشاف الباندات تلقائياً من ملفات القياس، تصميم الهوائيات و Link Budget و BOQ، تحليل الـ Donor، واختبار القبول — مع تقارير احترافية. يعمل على الجوال واللابتوب وبدون إنترنت.</p></div>
-  <div class="row" style="justify-content:flex-end"><button class="pri" data-a="newP">+ مشروع جديد</button><button data-a="importP">استيراد مشروع (.json)</button><button data-a="sampleP">مشروع تجريبي</button></div></section>
-  ${n?`<div class="plist">${S.list.map(p=>{const pts=p.floors.reduce((s,f)=>s+f.points.length,0);return`<article class="card pc"><h3>${esc(p.name)}</h3><div class="mute">${esc(p.site||'—')}${p.client?' · '+esc(p.client):''}</div><div class="meta"><span>${p.floors.length} طوابق</span><span>${pts} نقطة قياس</span><span class="ltr">${new Date(p.updated).toLocaleDateString('en-GB')}</span></div><div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
-  :`<div class="card empty"><h2>لا توجد مشاريع بعد</h2><p class="mute">ابدأ مشروعاً جديداً، أو افتح المشروع التجريبي لترى طريقة العمل.</p></div>`}`;
+  <section class="hero"><div><ul class="flow" aria-label="مراحل العمل"><li>المسح</li><li>التصميم</li><li>الـ Donor</li><li>القبول</li></ul>
+  <h1>تغطية داخلية مدروسة من أول قراءة حتى الاعتماد</h1>
+  <p class="lede">سجّل قراءات المشغلين على مخطط كل طابق، واكتشف الباندات والمشاكل تلقائياً، ثم صمّم النظام واحسب الكميات ووجّه الـ Donor، وأصدر تقارير المسح والقبول.</p>
+  <div class="acts"><button class="pri" data-a="newP">+ مشروع جديد</button><button data-a="importP">استيراد مشروع</button><button data-a="sampleP">فتح مشروع تجريبي</button></div></div>
+  ${homeTile()}</section>
+  ${n?`<div class="homehd"><h2>مشاريعك</h2><span class="mute">${n} ${n===1?'مشروع':n===2?'مشروعان':'مشاريع'}</span></div><div class="plist">${S.list.map(p=>{const pts=p.floors.reduce((s,f)=>s+(f.points||[]).length,0);const ops=(p.ops||[]).filter(o=>o.on);
+    return`<article class="card pc"><div><h3>${esc(p.name)}</h3><div class="site">${esc(p.site||'—')}${p.client?' — '+esc(p.client):''}</div></div>
+    <div class="meta"><span><b>${p.floors.length}</b>طوابق</span><span><b>${pts}</b>نقطة قياس</span><span class="ltr">${new Date(p.updated).toLocaleDateString('en-GB')}</span></div>
+    <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
+    <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
+  :`<div class="card empty"><h2>ابدأ أول مشروع</h2><p class="mute">أنشئ مشروعاً جديداً، أو افتح المشروع التجريبي لترى طريقة العمل كاملة بقيم جاهزة.</p></div>`}`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
@@ -247,9 +373,20 @@ function sampleProject(){
 
 /* ---------- project shell ---------- */
 const TABS=[['info','بيانات الموقع'],['survey','المسح والـ Heatmap'],['bands','الباندات'],['summary','الملخص'],['issues','تحليل المشاكل'],['report','تقرير المسح'],['design','التصميم و BOQ'],['donor','الـ Donor'],['accept','القبول'],['settings','الإعدادات']];
+const PHASES=[['المسح',['info','survey','bands','summary','issues','report']],['التصميم',['design']],['الـ Donor',['donor']],['القبول',['accept']]];
+const SUBT={info:'بيانات الموقع',survey:'القياسات',bands:'الباندات',summary:'الملخص',issues:'تحليل المشاكل',report:'تقرير المسح'};
+function phaseStat(i){const p=S.p;try{if(i===0){const n=p.floors.reduce((s,f)=>s+fpts(f).length,0);return n?n+' قراءة على '+p.floors.length+' طوابق':'لم يبدأ'}
+  if(i===1){const a=p.floors.reduce((s,f)=>s+(f.ants||[]).length,0);return a?a+' هوائي على المخطط':(p.design.bands.filter(b=>b.on).length?'الباندات محددة':'لم يبدأ')}
+  if(i===2){const c=p.donor.cells.length;return c?c+' خلية مقاسة':'لم يبدأ'}
+  const v=accVerdict(p);return{pass:'مقبول',cond:'مقبول مع ملاحظات',fail:'غير مقبول',none:'لا توجد قياسات بعد التركيب'}[v]}catch(e){return''}}
 function renderProject(){
   $('#pname').textContent=S.p.name;$('#btnHome').hidden=false;
-  $('#app').innerHTML=`<nav class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</nav><div id="tb"></div>`;
+  const cur=PHASES.findIndex(ph=>ph[1].includes(S.tab));
+  $('#app').innerHTML=`<nav class="phases" aria-label="مراحل المشروع">${PHASES.map((ph,i)=>`<button class="ph" data-a="tab" data-v="${i===cur?S.tab:(S.lastTab&&S.lastTab[i])||ph[1][i===0?1:0]}" aria-current="${i===cur}"><i>${i+1}</i><b>${ph[0]}</b><small>${esc(phaseStat(i))}</small></button>`).join('')}
+  <button class="gear" data-a="tab" data-v="settings" aria-current="${S.tab==='settings'}" aria-label="الإعدادات" title="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+  ${cur===0?`<nav class="subtabs" role="tablist">${PHASES[0][1].map(t=>`<button role="tab" aria-selected="${S.tab===t}" data-a="tab" data-v="${t}">${SUBT[t]}</button>`).join('')}</nav>`:''}
+  <div id="tb"></div>`;
+  if(cur>=0){S.lastTab=S.lastTab||{};S.lastTab[cur]=S.tab}
   renderTab()}
 function renderTab(){const el=$('#tb');if(!el)return;el.oninput=el.onchange=el.onclick=null;({info:renderInfo,survey:renderSurvey,bands:renderBands,summary:renderSummary,issues:renderIssues,report:renderReport,design:renderDesign,donor:renderDonor,accept:renderAccept,settings:renderSettings})[S.tab](el)}
 const fld=(k,l,v,type='text',extra='')=>`<label class="f"><span>${l}</span><input data-k="${k}" type="${type}" value="${esc(v)}" ${extra}></label>`;
