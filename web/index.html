@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-pal="riwafex">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111618">
+<meta name="theme-color" content="#051F3D">
+<script>try{var u=JSON.parse(localStorage.getItem('insite-ui')||'{}');if(u.pal)document.documentElement.dataset.pal=u.pal;if(u.mode&&u.mode!=='auto')document.documentElement.dataset.theme=u.mode}catch(e){}</script>
 <title>Riwafex InSite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,10 +56,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <header class="top">
-  <span class="brand"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="15" width="4" height="7" rx="1" fill="#D93025"/><rect x="5.5" y="11" width="4" height="11" rx="1" fill="#E9A90C"/><rect x="11" y="7" width="4" height="15" rx="1" fill="#1A9E55"/><rect x="16.5" y="3.5" width="4" height="18.5" rx="1" fill="#5FD3E0"/><rect x="22" y="0" width="4" height="22" rx="1" fill="#E7F1F3"/></svg><span dir="ltr">Riwafex <b>InSite</b></span></span>
+  <button class="ib" id="btnMenu" aria-label="القائمة الرئيسية" aria-haspopup="dialog" title="القائمة الرئيسية"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <span class="brand"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="15" width="4" height="7" rx="1" fill="#D93025"/><rect x="5.5" y="11" width="4" height="11" rx="1" fill="#E9A90C"/><rect x="11" y="7" width="4" height="15" rx="1" fill="#1A9E55"/><rect x="16.5" y="3.5" width="4" height="18.5" rx="1" style="fill:var(--hi)"/><rect x="22" y="0" width="4" height="22" rx="1" fill="#E7F1F3"/></svg><span dir="ltr">Riwafex <b>InSite</b></span></span>
   <span class="pname" id="pname"></span>
   <button id="btnHome" hidden>المشاريع</button>
 </header>
+<dialog class="drawer" id="menu" aria-label="القائمة الرئيسية"></dialog>
 <main class="wrap" id="app"><p class="mute">جارٍ التحميل…</p></main>
 
 <style>
@@ -113,7 +116,7 @@ a.btn{text-decoration:none;font-size:14px;min-height:40px}
    COLOUR: petrol bezel #0F2B33, mist ground #EEF2F3, white screen, teal signal accent #0B7C8E; green / amber / red only for coverage data
    TYPE: IBM Plex Sans Arabic throughout (Arabic + Latin), tabular figures for every reading */
 :root{color-scheme:light dark;
-  --bezel:light-dark(#0F2B33,#08171C);--bezel2:light-dark(#18414C,#10272E);--bezelInk:#E7F1F3;--bezelMute:#9FBBC2;
+  --bezel:light-dark(#0F2B33,#08171C);--bezel2:light-dark(#18414C,#10272E);--bezelInk:#E7F1F3;--hi:#5FD3E0;--bezelMute:#9FBBC2;
   --bg:light-dark(#EEF2F3,#0B181D);--card:light-dark(#FFFFFF,#102228);--ink:light-dark(#10242B,#E3EDEF);--mute:light-dark(#587077,#95AEB5);
   --line:light-dark(#D3DDE0,#22404A);--soft:light-dark(#E5ECEE,#162E35);--acc:light-dark(#0B7C8E,#3CC3D3);--accInk:light-dark(#FFFFFF,#04232A);--accSoft:light-dark(#0B7C8E14,#3CC3D31F);
   --g:#1A9E55;--f:#E9A90C;--p:#D93025;--na:#8A9BA1;--r:10px}
@@ -126,7 +129,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.005em}h3{font-size:16px;font-
 /* bezel header */
 .top{background:var(--bezel);color:var(--bezelInk);border-bottom:0;padding:10px max(3vw,16px);gap:14px;box-shadow:inset 0 -3px 0 var(--acc)}
 .brand{display:inline-flex;align-items:center;gap:10px;font:700 18px/1 'IBM Plex Sans Arabic',sans-serif;letter-spacing:.01em;color:var(--bezelInk)}
-.brand b{color:#5FD3E0;font-weight:700}.brand svg{flex:none}
+.brand b{color:var(--hi);font-weight:700}.brand svg{flex:none}
 .top .pname{color:var(--bezelMute);font-weight:500;font-size:15px;padding-inline-start:14px;border-inline-start:1px solid #ffffff26}
 .top button{background:transparent;color:var(--bezelInk);border-color:#ffffff3d}.top button:hover{background:#ffffff14;border-color:#ffffff66}
 
@@ -178,7 +181,7 @@ td,th{border-bottom-color:var(--line)}
 .stageWrap{border:0;border-radius:var(--r);background:var(--bezel);padding:8px;box-shadow:inset 0 0 0 1px #ffffff14}
 .stage{border-radius:4px;overflow:hidden}
 .pt{border-radius:7px;height:26px;font-weight:700;box-shadow:0 1px 3px #0f2b3366}
-.ant{border-radius:4px;background:var(--bezel);border-color:#5FD3E0}
+.ant{border-radius:4px;background:var(--bezel);border-color:var(--hi)}
 .leg i{border-radius:3px}
 .dist{height:8px;border-radius:4px}
 
@@ -207,6 +210,94 @@ td,th{border-bottom-color:var(--line)}
 .empty{padding:44px 16px}
 .dlg{border-radius:14px}.dlg>header{padding-bottom:10px;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.tile .pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.6;transform:scale(1)}}}
+
+/* ===== v3: colour palettes, main menu, inner panels ===== */
+/* palettes — Riwafex is the default (company identity: navy #051F3D, teal #00B8B3, deep teal #007F7B, tint #EEF3F7) */
+:root[data-pal=riwafex]{--bezel:light-dark(#051F3D,#03142A);--bezel2:light-dark(#0A2C52,#0A2340);--hi:#00B8B3;--bezelMute:#9DB3C9;
+  --bg:light-dark(#EEF3F7,#06111F);--card:light-dark(#FFFFFF,#0B1B2E);--ink:light-dark(#0E2236,#E4ECF4);--mute:light-dark(#5F6E80,#93A6BA);
+  --line:light-dark(#C9D4DF,#1D3450);--soft:light-dark(#E4EBF2,#10243D);--acc:light-dark(#007F7B,#2FD0CA);--accInk:light-dark(#FFFFFF,#022A29);--accSoft:light-dark(#007F7B17,#2FD0CA21)}
+:root[data-pal=ocean]{--bezel:light-dark(#14213D,#0B1326);--bezel2:light-dark(#1E3160,#16224A);--hi:#7FA8FF;--bezelMute:#A5B2CF;
+  --bg:light-dark(#EEF1F7,#0A1020);--card:light-dark(#FFFFFF,#111A30);--ink:light-dark(#121A2E,#E5E9F3);--mute:light-dark(#5F6B84,#9AA5BE);
+  --line:light-dark(#D2D8E5,#24304D);--soft:light-dark(#E4E8F1,#18223B);--acc:light-dark(#2551C9,#7FA2FF);--accInk:light-dark(#FFFFFF,#0A1430);--accSoft:light-dark(#2551C914,#7FA2FF22)}
+:root[data-pal=graphite]{--bezel:light-dark(#1F2328,#121417);--bezel2:light-dark(#2C3137,#1E2226);--hi:#E8875A;--bezelMute:#AEB3B8;
+  --bg:light-dark(#F1F1EF,#111315);--card:light-dark(#FFFFFF,#1A1D20);--ink:light-dark(#1B1E21,#ECEDEE);--mute:light-dark(#666C72,#A2A8AE);
+  --line:light-dark(#D8D9D6,#2E3236);--soft:light-dark(#E8E8E5,#22262A);--acc:light-dark(#A8552E,#E8875A);--accInk:light-dark(#FFFFFF,#24110A);--accSoft:light-dark(#A8552E14,#E8875A22)}
+:root[data-pal=plum]{--bezel:light-dark(#2B1D3F,#170F24);--bezel2:light-dark(#3B2955,#2A1D3E);--hi:#B79BF5;--bezelMute:#BBAED0;
+  --bg:light-dark(#F3F1F7,#120D1B);--card:light-dark(#FFFFFF,#1B1427);--ink:light-dark(#1E1729,#ECE8F3);--mute:light-dark(#6E6480,#A79DB8);
+  --line:light-dark(#DCD6E6,#33284A);--soft:light-dark(#EBE7F2,#241B35);--acc:light-dark(#6A3FC0,#B79BF5);--accInk:light-dark(#FFFFFF,#1A0F33);--accSoft:light-dark(#6A3FC014,#B79BF522)}
+
+/* header */
+.top{background:linear-gradient(90deg,var(--bezel),var(--bezel2));box-shadow:inset 0 -3px 0 var(--hi)}
+.brand b{color:var(--hi)}
+.top .ib,.drawer .ib{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--bezelInk);flex:none}
+.top .ib:hover{background:#ffffff1a}.top .ib:focus-visible,.drawer .ib:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+
+/* main menu (drawer) */
+dialog.drawer{position:fixed;inset-block:0;inset-inline-start:0;inset-inline-end:auto;margin:0;height:100dvh;max-height:100dvh;width:min(360px,88vw);max-width:none;padding:0;border:0;
+  background:var(--card);color:var(--ink);display:none;flex-direction:column;box-shadow:0 0 50px #0006}
+dialog.drawer[open]{display:flex}
+dialog.drawer::backdrop{background:#03101c8c;backdrop-filter:blur(2px)}
+@media (prefers-reduced-motion:no-preference){dialog.drawer[open]{animation:drawerIn .22s cubic-bezier(.2,.8,.2,1)}@keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}}
+.drawer .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 10px;background:linear-gradient(90deg,var(--bezel),var(--bezel2));color:var(--bezelInk);box-shadow:inset 0 -3px 0 var(--hi)}
+.drawer .mhd .tag{display:block;font-size:12px;color:var(--bezelMute);font-weight:500;margin-top:4px}
+.drawer .mbody{flex:1;overflow-y:auto;padding:8px 10px 16px}
+.drawer section{padding:10px 0;border-bottom:1px solid var(--line)}.drawer section:last-child{border-bottom:0}
+.drawer h3{font-size:12.5px;font-weight:600;color:var(--mute);margin:4px 8px 8px}
+.drawer .mproj{margin:-2px 8px 10px;font-weight:700;font-size:15px}
+.drawer .mi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 10px;border-radius:9px;font-size:15px;color:var(--ink)}
+.drawer .mi svg{flex:none;color:var(--mute)}
+.drawer .mi:hover{background:var(--soft)}
+.drawer .mi[aria-current=page]{background:var(--accSoft);color:var(--acc);font-weight:600}.drawer .mi[aria-current=page] svg{color:var(--acc)}
+.drawer .mi:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.drawer .mgrp{margin:2px 0 8px}
+.drawer .mph{display:flex;align-items:center;gap:10px;padding:6px 10px 4px;font-weight:700;font-size:14px}
+.drawer .mph i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--bezel);color:var(--bezelInk)}
+.drawer .mph small{margin-inline-start:auto;font-weight:500;font-size:12px;color:var(--mute)}
+.drawer .mgrp .mi{padding-inline-start:44px;min-height:40px;font-size:14.5px}
+.drawer .mgrp .mi svg{width:18px;height:18px}
+.pals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 6px 12px}
+.pals button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:5px;padding:6px 2px;border-radius:10px;font-size:11.5px;color:var(--mute)}
+.pals button i{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.pals button[aria-checked=true]{color:var(--ink);font-weight:600}
+.pals button[aria-checked=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.pals button:hover{background:var(--soft)}.pals button:focus-visible{outline:3px solid var(--acc);outline-offset:0}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 6px;background:var(--soft);border-radius:10px}
+.seg3 button{border:0;background:transparent;min-height:38px;font-size:14px;color:var(--mute);border-radius:7px}
+.seg3 button[aria-checked=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0002}
+.drawer .mft{padding:12px 18px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+
+/* phase bar picks up the palette */
+.phases{box-shadow:0 1px 2px #0000000d}
+.phases .ph[aria-current=true] i{background:var(--acc)}
+
+/* in-page section index */
+.toc{position:sticky;top:var(--hdr,62px);z-index:12;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 14px;padding:8px 0;background:var(--bg)}
+.toc::-webkit-scrollbar{display:none}
+.toc span{flex:none;align-self:center;font-size:12.5px;color:var(--mute);font-weight:600;padding-inline-end:4px}
+.toc button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;font-size:13.5px;background:var(--card);color:var(--mute)}
+.toc button[aria-current=true]{background:var(--bezel);border-color:var(--bezel);color:var(--bezelInk)}
+#tb .card{scroll-margin-top:calc(var(--hdr,62px) + 64px)}
+
+/* inner panels: a tinted header strip on every card, like an instrument panel */
+#tb .card>h2:first-child{margin:-18px -18px 14px;padding:13px 18px 12px;background:var(--soft);border-bottom:1px solid var(--line);border-start-start-radius:var(--r);border-start-end-radius:var(--r);font-size:17px;display:flex;align-items:center;gap:10px}
+#tb .card>h2:first-child::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--acc);flex:none}
+#tb .card>h3:first-child{margin:-18px -18px 14px;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line);border-start-start-radius:var(--r);border-start-end-radius:var(--r)}
+#tb .card>h2:first-child+p.mute,#tb .card>h2:first-child+.mute{font-size:14px}
+.card{box-shadow:0 1px 2px #0000000a}
+
+/* tables */
+.card table{font-size:14px}
+.card table th{background:var(--soft);color:var(--ink);opacity:.85;font-size:12.5px;font-weight:600;padding:9px 8px;border-bottom:1px solid var(--line)}
+.card table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 40%,transparent)}
+.card table tbody tr:hover td{background:var(--accSoft)}
+.card table td{padding:7px 8px}
+td input,td select{min-height:38px;padding:6px 9px;font-size:14.5px}
+td input[type=checkbox]{min-height:20px;padding:0}
+td button{min-height:38px;padding:0 12px;font-size:14px}
+td button.dan{border-color:transparent;background:transparent}td button.dan:hover{background:color-mix(in srgb,var(--p) 10%,transparent);border-color:transparent}
+@media(max-width:600px){.card table tbody tr:nth-child(even) td{background:none}.stack tr:nth-child(even){background:color-mix(in srgb,var(--soft) 45%,transparent)}}
+@media(max-width:720px){#tb .card>h2:first-child,#tb .card>h3:first-child{margin:-16px -14px 12px;padding:11px 14px}.card{padding:16px 14px 14px}}
+td .badge,p>.badge{white-space:normal;max-width:100%}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -339,7 +430,7 @@ function homeTile(){return`<figure class="tile" style="margin:0"><svg viewBox="0
 <g fill="none" stroke="#10242B" stroke-width="3"><path d="M200 28V150M200 196V292M200 196H320M368 196H492M330 28V110M330 150V196"/></g>
 <g font-family="IBM Plex Sans Arabic, sans-serif" font-size="12" fill="#587077"><text x="100" y="60">Office A</text><text x="400" y="240">Lobby</text><text x="255" y="250">Lift</text></g>
 <path d="M60 250 C120 250 120 110 180 110 S300 80 360 150 S440 250 470 250" fill="none" stroke="#10242B" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 5"/>
-<g><rect x="232" y="132" width="16" height="16" rx="3" fill="#0F2B33" stroke="#5FD3E0" stroke-width="2"/><circle class="pulse" cx="240" cy="140" r="34" fill="#5FD3E0" opacity=".3"/></g>
+<g><rect x="232" y="132" width="16" height="16" rx="3" style="fill:var(--bezel);stroke:var(--hi)" stroke-width="2"/><circle class="pulse" cx="240" cy="140" r="34" style="fill:var(--hi)" opacity=".3"/></g>
 <g font-family="IBM Plex Sans Arabic, sans-serif" font-weight="700" font-size="12">
 ${[[110,110,'g','-78'],[290,70,'g','-84'],[420,90,'f','-97'],[150,230,'f','-99'],[455,270,'p','-112'],[370,170,'g','-88']].map(([x,y,c,v])=>`<g transform="translate(${x} ${y})"><rect x="-24" y="-13" width="48" height="26" rx="7" fill="${{g:'#1A9E55',f:'#E9A90C',p:'#D93025'}[c]}" stroke="#fff" stroke-width="2"/><text text-anchor="middle" y="4.5" fill="${c==='f'?'#10242B':'#fff'}">${v}</text></g>`).join('')}</g></svg>
 <figcaption class="cap"><span>Ground Floor · RSRP · STC</span><b>مثال للعرض</b></figcaption></figure>`}
@@ -1280,6 +1371,53 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   case'expCsv':exportCsv();break;
   case'ds':setDS(S.p,v);S.undo=[];save();renderTab();break}});
 $('#btnHome').onclick=()=>showProjects();
+const PALS=[['riwafex','Riwafex','#051F3D','#00B8B3'],['petrol','Petrol','#0F2B33','#3CC3D3'],['ocean','Ocean','#14213D','#7FA8FF'],['graphite','Graphite','#1F2328','#E8875A'],['plum','Plum','#2B1D3F','#B79BF5']];
+const UI=(()=>{const d={pal:'riwafex',mode:'auto'};try{return Object.assign(d,JSON.parse(localStorage.getItem('insite-ui')||'{}'))}catch(e){return d}})();
+function applyUI(){const r=document.documentElement;if(!PALS.some(x=>x[0]===UI.pal))UI.pal='riwafex';r.dataset.pal=UI.pal;if(UI.mode==='light'||UI.mode==='dark')r.dataset.theme=UI.mode;else delete r.dataset.theme;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=PALS.find(x=>x[0]===UI.pal)[2];try{localStorage.setItem('insite-ui',JSON.stringify(UI))}catch(e){}}
+applyUI();
+const IC={home:'M3 11l9-7 9 7M5 10v10h14V10',plus:'M12 5v14M5 12h14',upload:'M12 15V4M7 9l5-5 5 5M5 20h14',flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3',
+ info:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',survey:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',bands:'M4 20v-4M9 20v-8M14 20v-12M19 20V4',
+ summary:'M4 20h16M7 16v-5M12 16V7M17 16v-8',issues:'M12 3l9 17H3zM12 10v4M12 17v.5',report:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+ design:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',donor:'M12 21V11M8 7a5.6 5.6 0 0 1 8 0M5 4a10 10 0 0 1 14 0M12 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3',
+ accept:'M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',settings:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4'};
+const ic=n=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]||IC.info}"/></svg>`;
+const MLAB={design:'التصميم والكميات (BOQ)',donor:'تحليل وتوجيه الـ Donor',accept:'اختبار القبول والتقرير'};
+function renderMenu(){const d=$('#menu'),p=S.p;
+  const it=(a,v,label,icon,cur)=>`<button class="mi" ${a.startsWith('m:')?`data-m="${a.slice(2)}"`:`data-a="${a}"`} ${v?`data-v="${v}"`:''} ${cur?'aria-current="page"':''}>${ic(icon)}<span>${label}</span></button>`;
+  d.innerHTML=`<div class="mhd"><div><span class="brand">${$('.top .brand').innerHTML}</span><span class="tag">Survey · Design · Donor · Acceptance</span></div><button class="ib" data-m="close" aria-label="إغلاق القائمة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav class="mbody">
+  ${p?`<section aria-label="المشروع الحالي"><h3>المشروع الحالي</h3><p class="mproj">${esc(p.name)}</p>
+    ${PHASES.map((ph,i)=>`<div class="mgrp"><div class="mph"><i>${i+1}</i>${ph[0]}<small>${esc(phaseStat(i))}</small></div>${ph[1].map(t=>it('tab',t,SUBT[t]||MLAB[t],t,S.tab===t)).join('')}</div>`).join('')}
+    ${it('tab','settings','إعدادات المشروع ومكتبة المكونات','settings',S.tab==='settings')}</section>`:''}
+  <section aria-label="المشاريع"><h3>المشاريع</h3>${it('m:home','','كل المشاريع','home',!p)}${it('newP','','مشروع جديد','plus')}${it('importP','','استيراد مشروع (JSON)','upload')}${it('sampleP','','فتح المشروع التجريبي','flask')}</section>
+  <section aria-label="المظهر"><h3>ألوان الواجهة</h3><div class="pals" role="radiogroup" aria-label="لوحة الألوان">${PALS.map(x=>`<button role="radio" aria-checked="${UI.pal===x[0]}" data-m="pal" data-v="${x[0]}"><i style="background:linear-gradient(135deg,${x[2]} 0 55%,${x[3]} 55% 100%)"></i><span>${x[1]}</span></button>`).join('')}</div>
+  <h3>الوضع</h3><div class="seg3" role="radiogroup" aria-label="الوضع">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button role="radio" aria-checked="${UI.mode===k}" data-m="mode" data-v="${k}">${l}</button>`).join('')}</div></section>
+  </nav><div class="mft">Riwafex InSite — أداة المسح والتصميم الداخلي</div>`}
+function openMenu(){const d=$('#menu');renderMenu();if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');const c=d.querySelector('[aria-current=page]')||d.querySelector('.mi');c&&c.focus()}
+function closeMenu(){const d=$('#menu');if(d.open){d.close?d.close():d.removeAttribute('open')}}
+$('#btnMenu').onclick=openMenu;
+$('#menu').addEventListener('click',e=>{const d=$('#menu');if(e.target===d){closeMenu();return}
+  const m=e.target.closest('[data-m]');if(m){const k=m.dataset.m;
+    if(k==='close')closeMenu();else if(k==='home'){closeMenu();showProjects()}
+    else if(k==='pal'||k==='mode'){UI[k]=m.dataset.v;applyUI();renderMenu();const f=$('#menu').querySelector(`[data-m="${k}"][aria-checked=true]`);f&&f.focus()}
+    return}
+  if(e.target.closest('[data-a]'))closeMenu()});
+// in-page section index for long screens
+function setHdr(){document.documentElement.style.setProperty('--hdr',($('.top')?.offsetHeight||62)+'px')}
+setHdr();addEventListener('resize',setHdr);
+const _renderTab=renderTab;
+renderTab=function(){_renderTab();const el=$('#tb');if(!el)return;const cards=[...el.children].filter(c=>c.classList.contains('card')&&/^H[23]$/.test(c.firstElementChild?.tagName||''));
+  if(cards.length<4)return;cards.forEach((c,i)=>c.id='sec'+i);
+  const nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','أقسام الصفحة');
+  nav.innerHTML='<span>انتقل إلى</span>'+cards.map((c,i)=>`<button type="button" data-toc="${i}">${esc(c.firstElementChild.textContent.replace(/\s*\(.*?\)\s*$/,'').trim().slice(0,34))}</button>`).join('');
+  nav.onclick=e=>{const b=e.target.closest('[data-toc]');if(!b)return;e.stopPropagation();$('#sec'+b.dataset.toc)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+  el.prepend(nav);tocSpy()};
+function tocSpy(){const nav=$('#tb .toc');if(!nav)return;const h=($(".top")?.offsetHeight||62)+150;let cur=0;
+  nav.querySelectorAll('[data-toc]').forEach(b=>{const c=$('#sec'+b.dataset.toc);if(c&&c.getBoundingClientRect().top<=h)cur=+b.dataset.toc});
+  nav.querySelectorAll('[data-toc]').forEach(b=>b.setAttribute('aria-current',+b.dataset.toc===cur))}
+let _tocR=0;addEventListener('scroll',()=>{if(_tocR)return;_tocR=requestAnimationFrame(()=>{_tocR=0;tocSpy()})},{passive:true});
+
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&S.p&&S.tab==='survey'&&!$('.ov')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)){e.preventDefault();undo()}});
 window.addEventListener('beforeunload',()=>{if(S.p)DB.put(S.p)});
 
