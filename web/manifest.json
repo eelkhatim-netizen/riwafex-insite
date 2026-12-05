@@ -1,0 +1,1 @@
+{"name": "Riwafex InSite", "short_name": "InSite", "start_url": "./", "display": "standalone", "background_color": "#f3f4f1", "theme_color": "#111618", "dir": "rtl", "lang": "ar", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}], "description": "Survey · Design · Donor · Acceptance"}
