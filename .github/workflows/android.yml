@@ -3,7 +3,7 @@ name: Build Android app (APK)
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'web/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Bundle the web app inside the APK (offline fallback)
+      - name: Bundle the web app inside the APK (the app runs fully from the phone)
         run: |
           mkdir -p android/app/src/main/assets
           rm -rf android/app/src/main/assets/web
@@ -38,7 +38,8 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/insite.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/insite.jks" >> "$GITHUB_ENV"
           else
-            echo "::warning::KEYSTORE_B64 secret is missing - the APK is signed with a temporary key and later updates will not install over it."
+            echo "::error::Signing secrets are missing (KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Add them in Settings > Secrets and variables > Actions, then run this workflow again."
+            exit 1
           fi
 
       - name: Build APK
@@ -49,9 +50,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          export WEB_URL="https://${OWNER}.github.io/${{ github.event.repository.name }}/"
-          echo "Web app URL: $WEB_URL"
+          # WEB_URL left empty: the APK loads the copy of web/ bundled inside it (local, works offline)
           gradle -p android assembleRelease --no-daemon
           cp android/app/build/outputs/apk/release/app-release.apk "InSite-${{ github.run_number }}.apk"
 

@@ -31,7 +31,8 @@ import kotlin.concurrent.thread
 
 /**
  * Riwafex InSite for Android.
- * The app UI is the InSite web app (loaded from GitHub Pages, so it updates automatically).
+ * The app UI is the InSite web app bundled inside the APK (assets/web), served locally
+ * through WebViewAssetLoader - nothing is loaded from the internet and it works offline.
  * This shell adds one thing the browser cannot do: live radio readings for both SIMs,
  * exposed to the page as window.InSiteNative.
  */

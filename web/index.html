@@ -1673,7 +1673,8 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&
 window.addEventListener('beforeunload',()=>{if(S.p)DB.put(S.p)});
 
 /* ---------- PWA (standalone hosting only) ---------- */
-if(!IN_CLAUDE&&location.protocol==='https:'&&'serviceWorker' in navigator){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.()}catch(e){}}
+try{navigator.storage?.persist?.()}catch(e){}
+if(!IN_CLAUDE&&!window.InSiteNative&&location.protocol==='https:'&&'serviceWorker' in navigator){try{const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.()}catch(e){}}
 
 
 {const _rt2=renderTab;renderTab=function(){_rt2();renderPanel()}}
