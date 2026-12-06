@@ -3,6 +3,7 @@ package com.riwafex.insite
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,6 +25,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import org.json.JSONArray
+import java.io.File
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -190,6 +194,35 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Share one or more files (report as PDF / Word / page images) through the Android share sheet. */
+        @JavascriptInterface
+        fun shareFiles(json: String): Boolean = try {
+            val arr = JSONArray(json)
+            val dir = File(cacheDir, "share").apply { deleteRecursively(); mkdirs() }
+            val uris = ArrayList<Uri>()
+            val mimes = HashSet<String>()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val f = File(dir, o.getString("n").replace(Regex("[\\\\/:*?\"<>|]"), "_"))
+                f.writeBytes(Base64.decode(o.getString("b"), Base64.DEFAULT))
+                uris.add(FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f))
+                mimes.add(o.optString("m", "application/octet-stream"))
+            }
+            val type = if (mimes.size == 1) mimes.first() else "*/*"
+            val send = if (uris.size == 1) {
+                Intent(Intent.ACTION_SEND).apply { putExtra(Intent.EXTRA_STREAM, uris[0]) }
+            } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE).apply { putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris) }
+            }
+            send.type = type
+            send.clipData = ClipData.newRawUri(null, uris[0]).apply { for (k in 1 until uris.size) addItem(ClipData.Item(uris[k])) }
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runOnUiThread { startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+            uris.isNotEmpty()
+        } catch (e: Exception) {
+            false
+        }
+
         @JavascriptInterface
         fun requestPermissions() {
             runOnUiThread { requestPermissionsIfNeeded() }
@@ -207,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                 ?: throw IllegalStateException("insert failed")
             contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
             // Reports open straight away (view, or share by WhatsApp / e-mail from the viewer)
-            if (mime == "application/pdf" || mime == "text/html") {
+            if (mime == "application/pdf" || mime == "text/html" || mime.startsWith("application/vnd.openxmlformats")) {
                 runOnUiThread {
                     try {
                         val view = Intent(Intent.ACTION_VIEW).apply {
