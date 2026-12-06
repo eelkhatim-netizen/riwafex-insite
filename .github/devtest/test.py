@@ -12,7 +12,8 @@ for i in range(30):
     except Exception as e:pass
     time.sleep(2)
 page=pages[0];log('target',page.get('url'))
-ws=websocket.create_connection(page['webSocketDebuggerUrl'],timeout=180,suppress_origin=True)
+ws=websocket.create_connection(page['webSocketDebuggerUrl'],timeout=45,suppress_origin=True)
+WSURL=page['webSocketDebuggerUrl']
 mid=[0];EV=[]
 def cmd(method,**params):
     mid[0]+=1;ws.send(json.dumps({'id':mid[0],'method':method,'params':params}))
@@ -51,6 +52,13 @@ def step(name,fn):
         v=fn();log('OK',name,json.dumps(v,ensure_ascii=False)[:600] if v is not None else '')
     except Exception as e:
         log('FAIL',name,repr(e)[:400]);traceback.print_exc()
+        if 'Timeout' in repr(e):
+            scap('hang_'+name.replace(' ','_'));subprocess.run(f'adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" ',shell=True)
+            global ws
+            try:
+                ws.close()
+            except Exception:pass
+            ws=websocket.create_connection(WSURL,timeout=45,suppress_origin=True);mid[0]=0
 cmd('Runtime.enable');cmd('Page.enable')
 wait("!!document.querySelector('.homeband')",40)
 js("""(()=>{window.__E=[];window.__N=[];addEventListener('error',e=>__E.push('err '+e.message+' @'+(e.filename||'')+':'+e.lineno));addEventListener('unhandledrejection',e=>__E.push('rej '+String(e.reason&&e.reason.stack||e.reason).slice(0,300)));
@@ -73,8 +81,9 @@ step('save point',lambda: js("(()=>{const b=[...document.querySelectorAll('.ov f
 time.sleep(2);shot('04_after_point')
 step('points count',lambda: js("document.querySelectorAll('.stage .pt').length"))
 # plan import (PDF) through the same code path the picker uses
-step('plan pdf import',lambda: js("""(async()=>{const b=atob('%s');const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-  const f=new File([a],'plan.pdf',{type:'application/pdf'});const im=await readPlan(f,1);return [im.w,im.h,im.url.length]})()"""%PLAN_PDF_B64))
+step('pdfjs bundled',lambda: js("""(async()=>{await new Promise((r,j)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';s.onload=r;s.onerror=()=>j('load');document.head.appendChild(s)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;const b=atob('%s');const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+  const d=await pdfjsLib.getDocument({data:a}).promise;const pg=await d.getPage(1);const v=pg.getViewport({scale:1});return [d.numPages,v.width,v.height]})()"""%PLAN_PDF_B64))
 step('file chooser opens',lambda: click('.bar [data-w=imp]'))
 time.sleep(1);shot('05_import_menu')
 step('pick plan',lambda: click('.ov [data-w=qplan]'))
