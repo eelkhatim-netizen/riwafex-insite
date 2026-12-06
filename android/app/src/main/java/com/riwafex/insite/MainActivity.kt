@@ -168,6 +168,26 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun version(): String = BuildConfig.VERSION_NAME
 
+        /** kind = "app" (app permissions page) or "location" (system location switch). */
+        @JavascriptInterface
+        fun openSettings(kind: String) {
+            runOnUiThread {
+                try {
+                    if (kind == "location") {
+                        startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    } else {
+                        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName)))
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestPermissions() {
+            runOnUiThread { requestPermissionsIfNeeded() }
+        }
+
         @JavascriptInterface
         fun saveFile(name: String, base64: String, mime: String): Boolean = try {
             val bytes = Base64.decode(base64, Base64.DEFAULT)

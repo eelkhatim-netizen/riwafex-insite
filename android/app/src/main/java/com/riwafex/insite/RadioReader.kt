@@ -1,7 +1,9 @@
 package com.riwafex.insite
 
 import android.annotation.SuppressLint
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Handler
 import android.os.Looper
@@ -58,8 +60,25 @@ class RadioReader(private val ctx: Context) {
 
     fun snapshot(): String = json
 
+    private fun granted(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun locationOn(): Boolean = try { lm?.isLocationEnabled ?: true } catch (_: Exception) { true }
+
+    /** Publishes an empty snapshot that tells the page why there are no readings. */
+    private fun status(reason: String) {
+        val root = JSONObject()
+        root.put("ts", System.currentTimeMillis())
+        root.put("status", reason)
+        root.put("perm", granted(Manifest.permission.ACCESS_FINE_LOCATION))
+        root.put("phone", granted(Manifest.permission.READ_PHONE_STATE))
+        root.put("locOn", locationOn())
+        root.put("sims", JSONArray())
+        json = root.toString()
+    }
+
     @SuppressLint("MissingPermission")
     private fun poll() {
+        if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) { status("no_location_permission"); return }
+        if (!locationOn()) { status("location_off"); return }
         try {
             val list: List<SubscriptionInfo> = try {
                 sm?.activeSubscriptionInfoList ?: emptyList()
@@ -75,8 +94,11 @@ class RadioReader(private val ctx: Context) {
                 }
             }
         } catch (_: SecurityException) {
-        } catch (_: Exception) {
+            status("no_location_permission")
+        } catch (e: Exception) {
+            status("error: " + (e.message ?: e.javaClass.simpleName))
         }
+        if (cells.isEmpty() && json == "{}") status("waiting")
     }
 
     private fun callback(subId: Int) = object : TelephonyManager.CellInfoCallback() {
@@ -115,6 +137,10 @@ class RadioReader(private val ctx: Context) {
             }
         }
         root.put("sims", sims)
+        root.put("status", if (sims.length() == 0) "no_cells" else "ok")
+        root.put("perm", true)
+        root.put("phone", granted(Manifest.permission.READ_PHONE_STATE))
+        root.put("locOn", true)
         json = root.toString()
     }
 
