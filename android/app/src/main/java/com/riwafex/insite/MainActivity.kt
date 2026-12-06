@@ -206,6 +206,19 @@ class MainActivity : AppCompatActivity() {
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: throw IllegalStateException("insert failed")
             contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+            // Reports open straight away (view, or share by WhatsApp / e-mail from the viewer)
+            if (mime == "application/pdf" || mime == "text/html") {
+                runOnUiThread {
+                    try {
+                        val view = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, mime)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(Intent.createChooser(view, name))
+                    } catch (_: Exception) {
+                    }
+                }
+            }
             true
         } catch (e: Exception) {
             false
