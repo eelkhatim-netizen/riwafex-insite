@@ -1,0 +1,10 @@
+[ {
+   "description": "{\"attached\":true,\"empty\":false,\"height\":616,\"never_attached\":false,\"screenX\":0,\"screenY\":24,\"visible\":true,\"width\":320}",
+   "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_internal_file/@2d54072eb2f350d37f3f304c4ba0fafcddbd7e82/inspector.html?ws=127.0.0.1:9222/devtools/page/0A72AA40EE60213D74073C8423830A9B",
+   "faviconUrl": "https://appassets.androidplatform.net/assets/web/icon-192.png",
+   "id": "0A72AA40EE60213D74073C8423830A9B",
+   "title": "Riwafex InSite",
+   "type": "page",
+   "url": "https://appassets.androidplatform.net/assets/web/index.html",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/page/0A72AA40EE60213D74073C8423830A9B"
+} ]

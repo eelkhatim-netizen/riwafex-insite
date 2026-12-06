@@ -1,0 +1,20 @@
+total 7212
+-rwxrwx--- 1 u0_a172 media_rw  516764 2026-12-06 23:26 Device Test Site Acceptance Report.docx
+-rwxrwx--- 1 u0_a172 media_rw  506206 2026-12-06 23:25 Device Test Site IBS Design Report.pdf
+-rwxrwx--- 1 u0_a172 media_rw  152377 2026-12-06 23:24 Device Test Site Site Survey Report - 01.jpg
+-rwxrwx--- 1 u0_a172 media_rw  233672 2026-12-06 23:24 Device Test Site Site Survey Report - 02.jpg
+-rwxrwx--- 1 u0_a172 media_rw  223517 2026-12-06 23:24 Device Test Site Site Survey Report - 03.jpg
+-rwxrwx--- 1 u0_a172 media_rw  197507 2026-12-06 23:24 Device Test Site Site Survey Report - 04.jpg
+-rwxrwx--- 1 u0_a172 media_rw  233665 2026-12-06 23:24 Device Test Site Site Survey Report - 05.jpg
+-rwxrwx--- 1 u0_a172 media_rw  162768 2026-12-06 23:24 Device Test Site Site Survey Report - 06.jpg
+-rwxrwx--- 1 u0_a172 media_rw  192396 2026-12-06 23:24 Device Test Site Site Survey Report - 07.jpg
+-rwxrwx--- 1 u0_a172 media_rw  145461 2026-12-06 23:24 Device Test Site Site Survey Report - 08.jpg
+-rwxrwx--- 1 u0_a172 media_rw  173855 2026-12-06 23:24 Device Test Site Site Survey Report - 09.jpg
+-rwxrwx--- 1 u0_a172 media_rw  201022 2026-12-06 23:24 Device Test Site Site Survey Report - 10.jpg
+-rwxrwx--- 1 u0_a172 media_rw  267336 2026-12-06 23:24 Device Test Site Site Survey Report - 11.jpg
+-rwxrwx--- 1 u0_a172 media_rw  253816 2026-12-06 23:24 Device Test Site Site Survey Report - 12.jpg
+-rwxrwx--- 1 u0_a172 media_rw   61411 2026-12-06 23:24 Device Test Site Site Survey Report - 13.jpg
+-rwxrwx--- 1 u0_a172 media_rw  629928 2026-12-06 23:24 Device Test Site Site Survey Report.docx
+-rwxrwx--- 1 u0_a172 media_rw  725428 2026-12-06 23:24 Device Test Site Site Survey Report.html
+-rwxrwx--- 1 u0_a172 media_rw 2339069 2026-12-06 23:24 Device Test Site Site Survey Report.pdf
+-rwxrwx--- 1 u0_a172 media_rw   48020 2026-12-06 23:26 مشروع تجريبي مبنى إداري.ibs.json
