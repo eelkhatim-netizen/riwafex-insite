@@ -33,7 +33,11 @@ def shot(n):
         r=cmd('Page.captureScreenshot',format='png');open(f'{OUT}/{n}.png','wb').write(base64.b64decode(r['data']))
     except Exception as e:log('shot fail',n,e)
 def scap(n):subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png',shell=True)
-def back():subprocess.run('adb shell input keyevent KEYCODE_BACK',shell=True)
+def back():
+    f=subprocess.run('adb shell dumpsys window | grep -E "mCurrentFocus"',shell=True,capture_output=True,text=True).stdout
+    log('focus',f.strip()[:160])
+    if 'com.riwafex.insite/' in f and 'Chooser' not in f:return
+    subprocess.run('adb shell input keyevent KEYCODE_BACK',shell=True);time.sleep(1)
 def click(sel):return js("(()=>{const e=document.querySelector(%s);if(!e)return 'NOTFOUND';e.click();return 'ok'})()"%json.dumps(sel),False)
 def tap(sel,fx=.5,fy=.5):
     b=js("(()=>{const e=document.querySelector(%s);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()"%json.dumps(sel),False)
@@ -86,7 +90,7 @@ step('pdfjs bundled',lambda: js("""(async()=>{await new Promise((r,j)=>{const s=
   const d=await pdfjsLib.getDocument({data:a}).promise;const pg=await d.getPage(1);const v=pg.getViewport({scale:1});return [d.numPages,v.width,v.height]})()"""%PLAN_PDF_B64))
 step('file chooser opens',lambda: click('.bar [data-w=imp]'))
 time.sleep(1);shot('05_import_menu')
-step('pick plan',lambda: click('.ov [data-w=qplan]'))
+step('pick plan',lambda: tap('.ov [data-w=qplan]'))
 time.sleep(3);scap('06_picker_device');back();time.sleep(2)
 # --- OCR engine
 step('ocr',lambda: js("""(async()=>{await new Promise((r,j)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=r;s.onerror=()=>j('load');document.head.appendChild(s)});

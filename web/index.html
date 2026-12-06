@@ -1838,6 +1838,14 @@ function ensureSimOps(sn){const p=S.p;if(!p)return;let added=[];
     if(simOp(p,q))continue;const name=(sm.carrier||'').trim()||('PLMN '+(sm.mcc||'')+'-'+mnc);
     const o={id:'op'+uid().slice(0,6),name,mnc:mnc?String(+mnc).padStart(2,'0'):'',color:OP_COLORS[p.ops.length%OP_COLORS.length],on:true};p.ops.push(o);added.push(name)}
   if(added.length){save();toast('أُضيف المشغل تلقائياً من الشريحة: '+added.join('، '))}}
+
+/* Android Back button: close what is open first, then step back, then exit */
+window.__insiteBack=function(){
+  const ov=[...document.querySelectorAll('.ov')].pop();if(ov){const x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return true}
+  const m=document.getElementById('menu');if(m&&m.open){closeMenu();return true}
+  if(S.sheetOpen){setSheet(false);return true}
+  if(S.p){showProjects();return true}
+  return false};
 DB.open().then(showProjects);
 }
 </script>

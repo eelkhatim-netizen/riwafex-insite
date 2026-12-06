@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var radio: RadioReader
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var usedFallback = false
+    private var lastBack = 0L
 
     private val pickFiles =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -131,7 +132,15 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finish()
+                // Let the page close its own dialog / menu / sheet or step back to the project list first
+                web.evaluateJavascript("(window.__insiteBack&&window.__insiteBack())?'1':'0'") { r ->
+                    if (r?.contains("1") == true) return@evaluateJavascript
+                    if (System.currentTimeMillis() - lastBack < 2000) finish()
+                    else {
+                        lastBack = System.currentTimeMillis()
+                        android.widget.Toast.makeText(this@MainActivity, "اضغط رجوع مرة أخرى للخروج", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         })
 
