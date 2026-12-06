@@ -67,7 +67,7 @@ cmd('Runtime.enable');cmd('Page.enable')
 wait("!!document.querySelector('.homeband')",40)
 js("""(()=>{window.__E=[];window.__N=[];addEventListener('error',e=>__E.push('err '+e.message+' @'+(e.filename||'')+':'+e.lineno));addEventListener('unhandledrejection',e=>__E.push('rej '+String(e.reason&&e.reason.stack||e.reason).slice(0,300)));
  const ce=console.error;console.error=(...a)=>{__E.push('console '+a.map(x=>String(x&&x.stack||x)).join(' ').slice(0,300));ce.apply(console,a)};
- const n=window.InSiteNative;if(n){const w={};for(const k of ['getCells','version','saveFile','shareFiles','openSettings','requestPermissions']){if(typeof n[k]==='function')w[k]=(...a)=>{let r;try{r=n[k](...a)}catch(e){__N.push(k+' THREW '+e);throw e}if(k!=='getCells')__N.push(k+'('+a.map(x=>typeof x==='string'&&x.length>120?('<'+x.length+' chars>'):JSON.stringify(x)).join(',')+') => '+JSON.stringify(r));return r}}window.InSiteNative=w}
+ const n=window.InSiteNative;if(n){const w={};for(const k of ['getCells','version','saveFile','shareFiles','openSettings','requestPermissions','httpGet']){if(typeof n[k]==='function')w[k]=(...a)=>{let r;try{r=n[k](...a)}catch(e){__N.push(k+' THREW '+e);throw e}if(k!=='getCells')__N.push(k+'('+a.map(x=>typeof x==='string'&&x.length>120?('<'+x.length+' chars>'):JSON.stringify(x)).join(',')+') => '+JSON.stringify(r));return r}}window.InSiteNative=w}
  return !!n})()""",False)
 shot('01_home');scap('01_home_device')
 step('native present',lambda: js("typeof window.InSiteNative"))
