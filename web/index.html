@@ -53,11 +53,123 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .warn{background:#e9a90c22;border:1px solid #e9a90c66;padding:10px 12px;border-radius:10px;margin-bottom:14px;font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
+<style>
+/* ===== v6: home screen (hero + isometric coverage card + phase cards) and phase colours across the app ===== */
+:root{--ph1:#22D3EE;--ph2:#F59E0B;--ph3:#A78BFA;--ph4:#34D399}
+:root[data-theme=field-light],:root[data-theme=paper-light]{--ph1:#0891B2;--ph2:#D97706;--ph3:#7C3AED;--ph4:#059669}
+
+/* top bar on the home screen */
+.hnav{display:none;align-items:center;gap:8px}
+body:not(.inproj) .hnav{display:flex}
+body:not(.inproj) #thSel{display:none}
+.hnav .hb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:8px;font-size:13px;font-weight:500;color:inherit;border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);white-space:nowrap}
+.hnav .hb:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.hnav .hb svg{width:15px;height:15px;opacity:.85}
+.hnav .hb.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+.hnav .hb.pri:hover{background:var(--accH)}
+.hnav .hi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;color:inherit;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.hnav .hi svg{width:17px;height:17px}
+.hnav .hi:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.hnav .hb:focus-visible,.hnav .hi:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hnav .sep{width:1px;height:22px;background:color-mix(in srgb,currentColor 16%,transparent);margin:0 4px}
+@media(max-width:1020px){.hnav .hb:not(.pri){display:none}.hnav .sep{display:none}}
+@media(max-width:700px){.hnav{display:none!important}}
+
+/* page */
+.hm{max-width:1240px;margin:0 auto;padding:34px 8px 26px;position:relative}
+body:not(.inproj){background:radial-gradient(900px 520px at 72% 120px,color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%),radial-gradient(700px 420px at 8% 0,color-mix(in srgb,var(--ph3) 7%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.hm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.hm-copy h1{font:700 clamp(30px,3.3vw,46px)/1.14 Archivo,'IBM Plex Sans Arabic',sans-serif;letter-spacing:-.01em;margin:0 0 18px;color:var(--ink);text-wrap:balance}
+:root[lang=ar] .hm-copy h1{font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.3;letter-spacing:0}
+.hm-copy p{font-size:16px;line-height:1.7;color:var(--mute);margin:0;max-width:520px}
+.hm-acts{display:none;flex-wrap:wrap;gap:8px;margin-top:22px}
+.hm-acts button{min-height:44px}
+.hm-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:13px;color:var(--mute)}
+.hm-meta span{display:inline-flex;align-items:center;gap:7px}
+.hm-meta i{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 22%,transparent)}
+
+/* isometric coverage card (illustration: always dark, like a screen) */
+.iso{margin:0;position:relative;border-radius:16px;padding:14px 16px 12px;background:linear-gradient(160deg,#16223A,#0A1222 70%);border:1px solid #26344D;box-shadow:0 30px 60px -30px #000c,inset 0 1px 0 #ffffff10;color:#CBD5E1;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 10px;min-height:340px}
+.iso .ihd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94A3B8}
+.iso .ihd b{color:#E2E8F0;font-weight:600}
+.iso .cbar{display:grid;grid-template-columns:10px auto;gap:6px;align-self:stretch;font:500 10px/1 Archivo,sans-serif;color:#94A3B8;padding:6px 0 4px}
+.iso .cbar .g{border-radius:5px;background:linear-gradient(#ff2d2d,#ff7a1a 14%,#ffd400 28%,#7ddc1f 43%,#16c784 57%,#19c3e6 71%,#2f6bff 86%,#7b3fe4)}
+.iso .cbar ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;direction:ltr}
+.iso .cbar .u{grid-column:1/-1;margin-top:6px;color:#CBD5E1}
+.iso svg{width:100%;height:auto;display:block;align-self:center;overflow:visible}
+.iso .ift{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.iso .seg{display:flex;gap:2px;background:#0B1324;border:1px solid #26344D;border-radius:9px;padding:2px}
+.iso .seg button{all:unset;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:7px;color:#94A3B8;white-space:nowrap}
+.iso .seg button[aria-pressed=true]{background:#1E2B45;color:#F1F5F9;box-shadow:inset 0 0 0 1px #33456A}
+.iso .seg button:focus-visible{outline:2px solid var(--acc)}
+.iso .ant{animation:isoP 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes isoP{0%{opacity:.75;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.iso .ant{animation:none;opacity:0}}
+
+/* phase cards */
+.hm-steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hm-steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,var(--c) 8%),var(--card));border:1px solid var(--line);transition:border-color .2s}
+.hm-steps li:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.hm-steps .ico{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 22px -4px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 18%,transparent)}
+.hm-steps .ico svg{width:24px;height:24px}
+.hm-steps h3{margin:2px 0 5px;font-size:15.5px;font-weight:600;color:var(--ink)}
+.hm-steps p{margin:0;font-size:13px;line-height:1.55;color:var(--mute)}
+
+/* projects */
+.hm-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:44px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.hm-sec h2{margin:0;font-size:18px;color:var(--ink)}
+.hm-sec .mute{font-size:13px}
+.hm .pc{border-radius:14px}
+.hm-empty{border:1px dashed var(--line);border-radius:14px;padding:26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.hm-empty h3{margin:0 0 4px;font-size:16px}.hm-empty p{margin:0;color:var(--mute);font-size:14px}
+.hm-foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+
+@media(max-width:1020px){.hm-hero{grid-template-columns:1fr;gap:28px}.hm-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-copy p{max-width:none}}
+@media(max-width:700px){
+  .hm{padding:20px 0 18px}
+  .hm-acts{display:flex}.hm-acts .pri{flex:1 1 100%}.hm-acts button:not(.pri){flex:1}
+  .hm-copy h1{font-size:29px}
+  .hm-copy p{font-size:15px}
+  .iso{grid-template-columns:34px minmax(0,1fr);padding:12px;min-height:0}
+  .hm-steps{margin-top:24px;gap:10px}
+  .hm-steps li{flex-direction:column;gap:10px;padding:14px}
+  .hm-steps .ico{width:42px;height:42px}
+  .hm-steps h3{font-size:14.5px}
+  .hm-steps p{font-size:12.5px}
+  .hm-sec{margin-top:30px}
+}
+
+/* phase colours in the project workspace: top stage bar, rail, mobile bottom sheet */
+html .top .stagebar button:nth-child(1),html .sheet .srow button:nth-child(1){--c:var(--ph1)}
+html .top .stagebar button:nth-child(2),html .sheet .srow button:nth-child(2){--c:var(--ph2)}
+html .top .stagebar button:nth-child(3),html .sheet .srow button:nth-child(3){--c:var(--ph3)}
+html .top .stagebar button:nth-child(4),html .sheet .srow button:nth-child(4){--c:var(--ph4)}
+html .top .stagebar button svg{color:var(--c)}
+html .top .stagebar button[aria-current=true]{background:color-mix(in srgb,var(--c) 16%,transparent);color:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+html .top .stagebar button[aria-current=true] svg{color:var(--c)}
+html .sheet .srow button svg{color:var(--c)}
+html .sheet .srow button[aria-current=true]{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+
+/* horizontally scrolling tool rows on phones: no visible scrollbar, soft edge so it reads as scrollable */
+@media(max-width:700px){
+  html .bar,html .floors{scrollbar-width:none;scroll-padding-inline:12px;-webkit-mask-image:linear-gradient(to left,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to left,transparent,#000 18px,#000 calc(100% - 18px),transparent);padding-inline:12px}
+  .bar::-webkit-scrollbar,.floors::-webkit-scrollbar{display:none}
+}
+html .rail button[data-a=tab]:nth-of-type(2){--c:var(--ph1)}html .rail button[data-a=tab]:nth-of-type(3){--c:var(--ph2)}
+html .rail button[data-a=tab]:nth-of-type(4){--c:var(--ph3)}html .rail button[data-a=tab]:nth-of-type(5){--c:var(--ph4)}
+html .rail button[data-a=tab] svg{color:var(--c)}
+html .rail button[data-a=tab][aria-current=true]{background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent)}
+html #tb .card>h2:first-child::before{background:var(--phc,var(--acc))}
+html .pc .prog i.on:nth-child(1){background:var(--ph1)}html .pc .prog i.on:nth-child(2){background:var(--ph2)}
+html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-child(4){background:var(--ph4)}
+.hm .pc{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 94%,var(--acc) 6%),var(--card))}
+
+</style>
 <header class="top">
   <button class="ib" id="btnMenu" aria-label="القائمة الرئيسية" aria-haspopup="dialog" title="القائمة الرئيسية"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <span class="brand"><img src="icon.svg" width="28" height="28" alt="" style="border-radius:7px;display:block"><span dir="ltr">Riwafex <b>InSite</b></span></span>
   <span class="pname" id="pname"></span>
-  <span class="sp"></span><nav class="stagebar" id="stagebar" aria-label="مراحل المشروع"></nav><span class="sp"></span>
+  <span class="sp"></span><nav class="stagebar" id="stagebar" aria-label="مراحل المشروع"></nav><span class="sp"></span><span class="hnav" id="hnav"></span>
   <select class="thsel" id="thSel" aria-label="مظهر الواجهة" title="مظهر الواجهة"></select>
   <button class="xbtn" id="btnX" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>تصدير التقرير</span></button>
   <button id="btnHome" hidden>المشاريع</button>
@@ -642,25 +754,62 @@ ${[[110,110,'g','-78'],[290,70,'g','-84'],[420,90,'f','-97'],[150,230,'f','-99']
 <figcaption class="cap"><span>Ground Floor · RSRP · STC</span><b>مثال للعرض</b></figcaption></figure>`}
 const STEPS=[['survey','المسح','Heatmap لكل مشغل، اكتشاف الباندات وتحليل المشاكل'],['design','التصميم','توزيع الهوائيات، Power Budget وجدول الكميات'],['donor','الـ Donor','أفضل خلية واتجاه لكل مشغل من قياس السطح'],['accept','القبول','مقارنة قبل وبعد، KPI وتقرير الاعتماد']];
 function projProg(p){const fl=p.floors||[];return[fl.some(f=>(f.points||[]).length||(f.walks||[]).length),fl.some(f=>(f.ants||[]).length),!!(p.donor&&p.donor.cells&&p.donor.cells.length),fl.some(f=>(f.post||[]).length)]}
+const ISO_WALLS=[[0,0,300,0],[300,0,300,200],[0,200,300,200],[0,0,0,200],[110,0,110,70],[110,110,110,200],[110,120,190,120],[230,120,300,120],[190,0,190,80],[190,120,190,200],[0,90,60,90],[230,60,300,60]];
+const ISO_FLOORS=[[[150,95,105],[262,165,70],[45,40,62],[60,165,55]],[[80,140,96],[232,52,88],[250,170,52]],[[160,100,120],[30,30,50],[285,185,48]]];
+const ISO_OPS=[['STC',1],['Mobily',.86],['Zain',.74]];
+function isoArt(fi,oi){const P=(x,y,h=0)=>[(x-y)*.866+182,(x+y)*.5+24-h],pt=a=>a.map(v=>v.toFixed(1)).join(','),H=17,T=12;
+  const q=(...ps)=>ps.map(p=>pt(p)).join(' ');const m=ISO_OPS[oi][1];
+  const blobs=ISO_FLOORS[fi].map(b=>[b[0],b[1],b[2]*m]).sort((u,v)=>v[2]-u[2]);
+  const heat=blobs.map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[2].toFixed(1)}" fill="url(#isoG)"/>`).join('');
+  const walls=ISO_WALLS.slice().sort((u,v)=>(u[0]+u[1]+u[2]+u[3])-(v[0]+v[1]+v[2]+v[3])).map(([x1,y1,x2,y2])=>{const sh=y1===y2?'#C3D0DE':'#9FB0C4';
+    return`<polygon points="${q(P(x1,y1),P(x2,y2),P(x2,y2,H),P(x1,y1,H))}" fill="${sh}" fill-opacity=".88"/><line x1="${P(x1,y1,H)[0].toFixed(1)}" y1="${P(x1,y1,H)[1].toFixed(1)}" x2="${P(x2,y2,H)[0].toFixed(1)}" y2="${P(x2,y2,H)[1].toFixed(1)}" stroke="#F1F5F9" stroke-width="2.4" stroke-linecap="round"/>`}).join('');
+  const ants=ISO_FLOORS[fi].map(b=>{const c=P(b[0],b[1],H+4);return`<circle class="ant" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="9" fill="none" stroke="#E0F2FE" stroke-width="1.5"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.6" fill="#fff" stroke="#0B1324" stroke-width="1.2"/>`}).join('');
+  return`<svg viewBox="0 0 470 310" role="img" aria-label="${HL('مثال لخريطة تغطية ثلاثية الأبعاد لطابق','Example 3D coverage map of a floor')}">
+<defs><radialGradient id="isoG"><stop offset="0" stop-color="#ff2d2d"/><stop offset=".14" stop-color="#ff7a1a"/><stop offset=".28" stop-color="#ffd400"/><stop offset=".45" stop-color="#7ddc1f"/><stop offset=".6" stop-color="#16c784"/><stop offset=".76" stop-color="#19c3e6"/><stop offset=".9" stop-color="#2f6bff" stop-opacity=".55"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>
+<clipPath id="isoC"><rect width="300" height="200"/></clipPath></defs>
+<polygon points="${q(P(0,200),P(300,200),[P(300,200)[0],P(300,200)[1]+T],[P(0,200)[0],P(0,200)[1]+T])}" fill="#0E1B2E"/>
+<polygon points="${q(P(300,0),P(300,200),[P(300,200)[0],P(300,200)[1]+T],[P(300,0)[0],P(300,0)[1]+T])}" fill="#16273F"/>
+<g transform="matrix(.866 .5 -.866 .5 182 24)"><g clip-path="url(#isoC)"><rect width="300" height="200" fill="#2a4fd6" fill-opacity=".55"/><rect width="300" height="200" fill="#19c3e6" fill-opacity=".18"/>${heat}</g>
+<rect width="300" height="200" fill="none" stroke="#0B1324" stroke-opacity=".5"/></g>${walls}${ants}</svg>`}
+function isoCard(){const fi=S.isoF||0,oi=S.isoO||0;
+  return`<figure class="iso" id="isoCard"><div class="ihd"><b>${HL('مثال للعرض','Example for display')}</b><span>RSRP · ${HL('أفضل خلية','Best server')}</span></div>
+<div class="cbar" aria-hidden="true"><div class="g"></div><ol>${[-50,-60,-70,-80,-90,-100,-110,-120].map(v=>`<li>${v}</li>`).join('')}</ol><div class="u">dBm</div></div>
+${isoArt(fi,oi)}
+<div class="ift"><div class="seg" role="group" aria-label="${HL('الطابق','Floor')}">${[1,2,3].map((n,i)=>`<button data-iso-f="${i}" aria-pressed="${i===fi}">${HL('الطابق','Floor')} ${n}</button>`).join('')}</div>
+<div class="seg" role="group" aria-label="${HL('المشغل','Operator')}" data-notr>${ISO_OPS.map((o,i)=>`<button data-iso-o="${i}" aria-pressed="${i===oi}">${o[0]}</button>`).join('')}</div></div></figure>`}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-iso-f]'),o=e.target.closest('[data-iso-o]');if(!f&&!o)return;if(f)S.isoF=+f.dataset.isoF;if(o)S.isoO=+o.dataset.isoO;const c=$('#isoCard');if(c){c.outerHTML=isoCard()}});
+const HL=(ar,en)=>LANG==='en'?en:ar;
+function homeNav(){const h=$('#hnav');if(!h)return;const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  h.innerHTML=`<button class="hb pri" data-a="newP">${sv('M12 5v14M5 12h14')}<span>${HL('مشروع جديد','New project')}</span></button>
+<button class="hb" data-a="importP">${sv('M12 4v11M7 10l5 5 5-5M5 20h14')}<span>${HL('استيراد مشروع','Import project')}</span></button>
+<button class="hb" data-a="sampleP">${sv('M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z')}<span>${HL('فتح مشروع تجريبي','Open sample project')}</span></button>
+<span class="sep"></span><button class="hi" data-w="hset" aria-label="${HL('الإعدادات والمظهر','Settings and theme')}" title="${HL('الإعدادات والمظهر','Settings and theme')}">${sv('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-w=hset]')){e.stopPropagation();$('#btnMenu').click()}},true);
+const HSTEPS=[['survey','المسح','Survey','سجّل القراءات الحية على مخطط كل طابق واكتشف الباندات والمشاكل تلقائياً','Capture live readings on each floor plan and detect bands and problems automatically'],
+ ['design','التصميم','Design','وزّع الهوائيات واحسب الـ Power Budget وجدول الكميات','Place antennas, build the power budget and the bill of quantities'],
+ ['donor','الـ Donor','Donor','أقرب أبراج STC وMobily وZain واتجاه هوائي الـ Donor','Nearest STC, Mobily and Zain towers and the donor antenna direction'],
+ ['accept','القبول','Acceptance','قارن قبل وبعد التركيب وأصدر تقرير الاعتماد','Compare before and after installation and issue the sign-off report']];
 function renderProjects(){
-  const n=S.list.length;
-  $('#app').innerHTML=`<div class="home">
-  ${DB.db?'':'<div class="warn">التخزين في هذا المتصفح غير متاح — صدّر مشاريعك كملفات حتى لا تضيع.</div>'}
-  <section class="homeband"><div class="in"><div>
-  <h1>تغطية داخلية مدروسة من أول قراءة حتى الاعتماد</h1>
-  <p class="lede">سجّل قراءات المشغلين على مخطط كل طابق واكتشف الباندات والمشاكل تلقائياً، ثم صمّم النظام ووجّه هوائي الـ Donor وأصدر تقارير المسح والقبول.</p>
-  <div class="acts"><button class="pri" data-a="newP">+ مشروع جديد</button><button data-a="importP">استيراد مشروع</button><button data-a="sampleP">فتح مشروع تجريبي</button></div></div>
-  ${homeTile()}</div></section>
-  <ol class="steps" aria-label="مراحل العمل">${STEPS.map((x,i)=>`<li><span class="sn">${ic(x[0])}</span><h3><small>${i+1}</small>${x[1]}</h3><p>${x[2]}</p></li>`).join('')}</ol>
-  ${n?`<div class="homehd"><h2>مشاريعك</h2><span class="mute">${n} ${n===1?'مشروع':n===2?'مشروعان':'مشاريع'}</span></div><div class="plist">${S.list.map(p=>{const pts=p.floors.reduce((s,f)=>s+(f.points||[]).length,0);const ops=(p.ops||[]).filter(o=>o.on);const pr=projProg(p);
+  const n=S.list.length;homeNav();
+  $('#app').innerHTML=`<div class="hm">
+  ${DB.db?'':`<div class="warn">${HL('التخزين في هذا المتصفح غير متاح — صدّر مشاريعك كملفات حتى لا تضيع.','Storage is not available in this browser — export your projects as files so they are not lost.')}</div>`}
+  <section class="hm-hero"><div class="hm-copy">
+  <h1>${HL('تغطية داخلية مُهندَسة من أول قراءة حتى الاعتماد','Indoor coverage, engineered from the first reading to sign-off')}</h1>
+  <p>${HL('مسح وتصميم وتوجيه Donor واختبار قبول لأنظمة CEL-FI وDAS — على الجوال في الموقع وعلى اللابتوب في المكتب، بنفس المشروع.','Survey, design, donor alignment and acceptance for CEL-FI and DAS projects — on the phone in the field and on the laptop in the office, in one project.')}</p>
+  <div class="hm-acts"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="importP">${HL('استيراد مشروع','Import project')}</button><button data-a="sampleP">${HL('مشروع تجريبي','Sample project')}</button></div>
+  <div class="hm-meta"><span><i></i>${HL('يعمل بدون إنترنت','Works offline')}</span><span><i></i>${HL('قراءة حية من الشريحتين','Live dual-SIM readings')}</span><span><i></i>${HL('تقارير PDF وWord','PDF and Word reports')}</span></div></div>
+  ${isoCard()}</section>
+  <ol class="hm-steps" aria-label="${HL('مراحل العمل','Workflow')}">${HSTEPS.map((x,i)=>`<li style="--c:var(--ph${i+1})"><span class="ico">${ic(x[0])}</span><div><h3>${i+1}. ${HL(x[1],x[2])}</h3><p>${HL(x[3],x[4])}</p></div></li>`).join('')}</ol>
+  <div class="hm-sec"><h2>${HL('المشاريع','Projects')}</h2>${n?`<span class="mute">${n} ${HL(n===1?'مشروع':n===2?'مشروعان':'مشاريع',n===1?'project':'projects')}</span>`:''}</div>
+  ${n?`<div class="plist">${S.list.map(p=>{const pts=p.floors.reduce((s,f)=>s+(f.points||[]).length,0);const ops=(p.ops||[]).filter(o=>o.on);const pr=projProg(p);
     return`<article class="card pc"><div><h3>${esc(p.name)}</h3><div class="site">${esc(p.site||'—')}${p.client?' — '+esc(p.client):''}</div></div>
     <div class="meta"><span><b>${p.floors.length}</b> طوابق</span><span><b>${pts}</b> نقطة قياس</span><span class="ltr">${new Date(p.updated).toLocaleDateString('en-GB')}</span></div>
     <div class="prog" role="img" aria-label="${STEPS.filter((x,i)=>pr[i]).map(x=>x[1]).join('، ')||'لم يبدأ'}">${pr.map((o,i)=>`<i class="${o?'on':''}" title="${STEPS[i][1]}"></i>`).join('')}</div>
     <div class="progl">${STEPS.map(x=>`<span>${x[1]}</span>`).join('')}</div>
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
-  :`<div class="card empty"><h2>ابدأ أول مشروع</h2><p class="mute">أنشئ مشروعاً جديداً، أو افتح المشروع التجريبي لترى طريقة العمل كاملة بقيم جاهزة.</p><div class="row"><button class="pri" data-a="newP">+ مشروع جديد</button><button data-a="sampleP">فتح مشروع تجريبي</button></div></div>`}
-  <footer class="foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance</span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance</span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
@@ -1940,6 +2089,7 @@ async function quickReport(){const p=S.p;if(!p)return;const body=document.create
     try{html=await buildReport(lang,{maps:'rsrp',pts:true,chk:true,ph:true,bands:true,iss:true,logo:S.repLogo!==false});fr.srcdoc=html;fr.hidden=false;st.hidden=true}catch(e){console.error(e);st.textContent='تعذّر إنشاء التقرير'}};
   draw();modal('تصدير / مشاركة تقرير المسح',body,[{l:'إغلاق'}]);
   body.addEventListener('change',e=>{if(e.target.dataset.rf==='site')gen()});gen()}
+{const _rpP=renderProject;renderProject=function(){const r=_rpP.apply(this,arguments);try{const k=stageOf(S.tab);document.documentElement.style.setProperty('--phc',k>=0?`var(--ph${k+1})`:'var(--acc)')}catch(e){}return r}}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-w=qrep]');if(w&&S.p){e.stopPropagation();quickReport()}},true);
 {const _ge=goExport;goExport=function(){if(stageOf(S.tab)===0){quickReport();return}_ge()}}
 

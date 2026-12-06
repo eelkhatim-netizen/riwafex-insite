@@ -64,7 +64,7 @@ def step(name,fn):
             except Exception:pass
             ws=websocket.create_connection(WSURL,timeout=45,suppress_origin=True);mid[0]=0
 cmd('Runtime.enable');cmd('Page.enable')
-wait("!!document.querySelector('.homeband')",40)
+wait("!!document.querySelector('.hm')",40)
 js("""(()=>{window.__E=[];window.__N=[];addEventListener('error',e=>__E.push('err '+e.message+' @'+(e.filename||'')+':'+e.lineno));addEventListener('unhandledrejection',e=>__E.push('rej '+String(e.reason&&e.reason.stack||e.reason).slice(0,300)));
  const ce=console.error;console.error=(...a)=>{__E.push('console '+a.map(x=>String(x&&x.stack||x)).join(' ').slice(0,300));ce.apply(console,a)};
  const n=window.InSiteNative;if(n){const w={};for(const k of ['getCells','version','saveFile','shareFiles','openSettings','requestPermissions','httpGet']){if(typeof n[k]==='function')w[k]=(...a)=>{let r;try{r=n[k](...a)}catch(e){__N.push(k+' THREW '+e);throw e}if(k!=='getCells')__N.push(k+'('+a.map(x=>typeof x==='string'&&x.length>120?('<'+x.length+' chars>'):JSON.stringify(x)).join(',')+') => '+JSON.stringify(r));return r}}window.InSiteNative=w}
@@ -74,7 +74,7 @@ step('native present',lambda: js("typeof window.InSiteNative"))
 step('native version',lambda: js("InSiteNative.version()"))
 step('native cells',lambda: js("InSiteNative.getCells()"))
 # --- new project / survey
-step('new project',lambda: click('.homeband [data-a=newP]'))
+step('new project',lambda: click('.hm-acts [data-a=newP]'))
 time.sleep(4);shot('02_newproject');scap('02_newproject_device')
 step('hud text',lambda: js("document.querySelector('#mhud')?.innerText"))
 step('coords after new',lambda: js("JSON.stringify([document.querySelector('[data-rf=lat]')?.value])"))
@@ -102,7 +102,7 @@ step('ocid bridge',lambda: js("""new Promise(r=>{window.__httpCb=(i,c,b)=>r([c,b
 step('ocid bridge blocks other hosts',lambda: js("""new Promise(r=>{window.__httpCb=(i,c,b)=>r([c,b.slice(0,200)]);InSiteNative.httpGet('t2','https://example.com/');setTimeout(()=>r('timeout'),20000)})"""))
 # --- reports on the sample project
 step('home',lambda: click('[data-w=home]'));time.sleep(2)
-step('sample',lambda: click('.homeband [data-a=sampleP]'));time.sleep(3)
+step('sample',lambda: click('.hm-acts [data-a=sampleP]'));time.sleep(3)
 step('report tab',lambda: click('#sheet [data-v=report]'));time.sleep(2)
 step('site field',lambda: js("(()=>{const i=document.querySelector('[data-rf=site]');i.value='Device Test Site';i.dispatchEvent(new Event('input',{bubbles:true}));return 'ok'})()",False))
 step('generate',lambda: click('#rGen'))
