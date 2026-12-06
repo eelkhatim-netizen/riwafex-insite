@@ -809,7 +809,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance</span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.06-2343</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){

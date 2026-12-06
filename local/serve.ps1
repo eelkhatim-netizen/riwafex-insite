@@ -17,15 +17,32 @@ function Open-InSite([string]$u) {
   }
   Start-Process $u
 }
-# Already running? Reuse it so your saved projects stay in the same place (same address).
+# Already running? Reuse it only if it serves THIS folder with the same files; an older copy
+# (another folder, or a server started before an update) is stopped so the new version opens.
+$stamp = (Get-Item (Join-Path $root 'index.html')).LastWriteTimeUtc.Ticks
+$me = "$root|$stamp"
+$free = $null
 foreach ($p in 8080..8089) {
+  $isOurs = $false
   try {
     $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 "http://localhost:$p/manifest.json"
-    if ($r.Content -match 'Riwafex InSite') { Open-InSite "http://localhost:$p/"; exit 0 }
+    $isOurs = $r.Content -match 'Riwafex InSite'
   } catch { }
+  if (-not $isOurs) { continue }
+  $id = ''
+  try { $id = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 "http://localhost:$p/__insite").Content } catch { }
+  if ($id -eq $me) { Open-InSite "http://localhost:$p/"; exit 0 }
+  Write-Host "  Stopping an older Riwafex InSite server on port $p ..." -ForegroundColor Yellow
+  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 "http://localhost:$p/__insite_quit" | Out-Null } catch { }
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*serve.ps1*' } |
+    ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }
+  Start-Sleep -Milliseconds 800
+  if (-not $free) { $free = $p }
 }
 $listener = $null; $port = 0
-foreach ($p in 8080..8099) {
+$order = @(); if ($free) { $order += $free }; $order += (8080..8099)
+foreach ($p in $order) {
   try { $l = New-Object System.Net.HttpListener; $l.Prefixes.Add("http://localhost:$p/"); $l.Start(); $listener = $l; $port = $p; break } catch { }
 }
 if (-not $listener) { Write-Host "No free port between 8080 and 8099." -ForegroundColor Red; exit 1 }
@@ -39,6 +56,8 @@ while ($listener.IsListening) {
   try {
     $ctx = $listener.GetContext()
     $rel = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
+    if ($rel -eq '__insite') { $b = [Text.Encoding]::UTF8.GetBytes($me); $ctx.Response.ContentType = 'text/plain; charset=utf-8'; $ctx.Response.OutputStream.Write($b, 0, $b.Length); $ctx.Response.Close(); continue }
+    if ($rel -eq '__insite_quit') { $ctx.Response.Close(); $listener.Stop(); break }
     if ($rel -eq '' -or $rel.EndsWith('/')) { $rel += 'index.html' }
     $file = [IO.Path]::GetFullPath((Join-Path $root ($rel -replace '/', '\')))
     if (-not $file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $file -PathType Leaf)) {
