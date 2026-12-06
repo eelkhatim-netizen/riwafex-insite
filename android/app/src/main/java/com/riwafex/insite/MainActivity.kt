@@ -233,6 +233,29 @@ class MainActivity : AppCompatActivity() {
             false
         }
 
+        /** GET for the tower database (OpenCelliD). The WebView page cannot call it directly because of CORS. */
+        @JavascriptInterface
+        fun httpGet(id: String, url: String) {
+            thread {
+                var code = 0
+                var body: String
+                try {
+                    val u = URL(url)
+                    if (u.protocol != "https" || !(u.host == "opencellid.org" || u.host.endsWith(".opencellid.org"))) throw SecurityException("host not allowed")
+                    val c = u.openConnection() as HttpURLConnection
+                    c.connectTimeout = 15000
+                    c.readTimeout = 25000
+                    c.setRequestProperty("User-Agent", "RiwafexInSite/" + BuildConfig.VERSION_NAME)
+                    code = c.responseCode
+                    body = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+                } catch (e: Exception) {
+                    body = "{\"error\":" + JSONObject.quote(e.javaClass.simpleName + ": " + (e.message ?: "")) + "}"
+                }
+                val js = "window.__httpCb&&window.__httpCb(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(body) + ")"
+                runOnUiThread { web.evaluateJavascript(js, null) }
+            }
+        }
+
         @JavascriptInterface
         fun requestPermissions() {
             runOnUiThread { requestPermissionsIfNeeded() }

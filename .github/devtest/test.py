@@ -97,6 +97,9 @@ step('ocr',lambda: js("""(async()=>{await new Promise((r,j)=>{const s=document.c
  const base=new URL('ocr/',location.href).href;const w=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base+'eng-traineddata.woff2#',gzip:true,workerBlobURL:false});
  const c=document.createElement('canvas');c.width=300;c.height=60;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,300,60);g.fillStyle='#000';g.font='32px sans-serif';g.fillText('RSRP -84',10,42);
  const {data}=await w.recognize(c);await w.terminate();return data.text})()"""))
+# --- tower database through the native bridge (invalid key: checks network + bridge + JSON)
+step('ocid bridge',lambda: js("""new Promise(r=>{window.__httpCb=(i,c,b)=>r([c,b.slice(0,300)]);InSiteNative.httpGet('t1','https://opencellid.org/cell/getInArea?key=test&BBOX=21.534,39.163,21.552,39.182&mcc=420&mnc=1&radio=LTE&limit=5&format=json');setTimeout(()=>r('timeout'),30000)})"""))
+step('ocid bridge blocks other hosts',lambda: js("""new Promise(r=>{window.__httpCb=(i,c,b)=>r([c,b.slice(0,200)]);InSiteNative.httpGet('t2','https://example.com/');setTimeout(()=>r('timeout'),20000)})"""))
 # --- reports on the sample project
 step('home',lambda: click('[data-w=home]'));time.sleep(2)
 step('sample',lambda: click('.homeband [data-a=sampleP]'));time.sleep(3)
@@ -115,6 +118,15 @@ wait("!document.querySelector('.xbar [data-xa=share]').disabled",150);time.sleep
 step('share img',lambda:(click('.xbar [data-xf=img]'),click('.xbar [data-xa=share]')))
 wait("!document.querySelector('.xbar [data-xa=share]').disabled",150);time.sleep(3);scap('10_share_img_device');back();time.sleep(2)
 # design + acceptance reports
+step('quick export from survey',lambda:(click('#sheet .srow button:nth-child(1)'),click('#sheet [data-v=survey]')));time.sleep(2)
+step('qrep',lambda: click('.bar [data-w=qrep]'))
+step('qrep ready',lambda: wait("document.querySelector('.ov iframe')&&!document.querySelector('.ov iframe').hidden&&document.querySelector('.ov iframe').srcdoc.length",60))
+shot('11a_qrep')
+step('qrep share docx',lambda:(click('.ov .xbar [data-xf=docx]'),click('.ov .xbar [data-xa=share]')))
+wait("!document.querySelector('.ov .xbar [data-xa=share]').disabled",120);time.sleep(3);scap('11b_qrep_share_device');back();time.sleep(1)
+js("document.querySelector('.ov [data-x]')?.click()",False)
+step('donor auto card',lambda:(click('#sheet .srow button:nth-child(3)'),time.sleep(2),js("document.querySelector('[data-w=ocidsave]')?'need token':document.querySelector('#tb .card h2')?.textContent",False))[2])
+shot('11c_donor')
 step('design stage',lambda: click('#sheet .srow button:nth-child(2)'));time.sleep(2);shot('11_design')
 step('design report',lambda: click('#tb [data-d=drep][data-v=en]'));time.sleep(4);shot('12_design_report')
 step('design pdf dl',lambda:(click('.ov .xbar [data-xf=pdf]'),click('.ov .xbar [data-xa=dl]')))
