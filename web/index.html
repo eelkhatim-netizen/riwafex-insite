@@ -492,6 +492,8 @@ body.inproj .wrap{max-width:none;padding:0;margin:0}
 .xbar>button{display:inline-flex;align-items:center;gap:6px;min-height:40px}
 .dlg .mb>.xbar{margin-bottom:10px}
 .seg button[aria-pressed=true],.xbar .seg button[aria-checked=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+@media(max-width:600px){.card table.stack td{padding:3px 0;padding-inline-start:8em}.card table.stack tbody tr:hover td{background:none}}
+@media(max-width:600px){.card table.stack td{width:auto!important;text-align:start!important}.card table.stack td input,.card table.stack td select{width:100%;min-width:0}}
 </style>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1838,6 +1840,13 @@ function ensureSimOps(sn){const p=S.p;if(!p)return;let added=[];
     if(simOp(p,q))continue;const name=(sm.carrier||'').trim()||('PLMN '+(sm.mcc||'')+'-'+mnc);
     const o={id:'op'+uid().slice(0,6),name,mnc:mnc?String(+mnc).padStart(2,'0'):'',color:OP_COLORS[p.ops.length%OP_COLORS.length],on:true};p.ops.push(o);added.push(name)}
   if(added.length){save();toast('أُضيف المشغل تلقائياً من الشريحة: '+added.join('، '))}}
+
+/* mobile stacked tables: give every cell its column label from the table header */
+function labelStacks(root){(root||document).querySelectorAll('table.stack').forEach(t=>{const hr=[...t.querySelectorAll('thead tr')];if(!hr.length)return;
+  const cols=[];hr.forEach(r=>{let c=0;for(const th of r.children){const n=+th.colSpan||1,tx=th.textContent.replace(/\s+/g,' ').trim();for(let k=0;k<n;k++){cols[c+k]=cols[c+k]?(tx&&!cols[c+k].includes(tx)?cols[c+k]+' · '+tx:cols[c+k]):tx}c+=n}});
+  t.querySelectorAll('tbody tr').forEach(r=>{let c=0;for(const td of r.children){if(!td.dataset.l&&cols[c])td.dataset.l=cols[c];c+=(+td.colSpan||1)}})})}
+{const _rt3=renderTab;renderTab=function(){_rt3();labelStacks($('#tb'))}}
+{let lastT=null;const _rp=renderProject;renderProject=function(){_rp();if(S.tab!==lastT){lastT=S.tab;scrollTo(0,0)}}}
 
 /* Android Back button: close what is open first, then step back, then exit */
 window.__insiteBack=function(){
