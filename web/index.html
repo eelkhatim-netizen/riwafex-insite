@@ -926,8 +926,8 @@ function projContext(){const p=S.p;if(!p)return'';try{const th=p.th,ops=p.ops.fi
   const fl=p.floors.map(f=>{const pts=fpts(f);const st=ops.map(o=>{const x=stats(pts,o.id,'best',th);return x.n?`${o.name}: n=${x.n}, avg RSRP ${fmt(x.avg)} dBm, avg SINR ${fmt(x.sinr)} dB, ${fmt(x.acc,0)}% ≥ ${th.acc.rsrp} dBm`:`${o.name}: no readings`}).join('; ');
     return`- ${f.name} (use ${f.use}, walls ${f.wall}, area ${fArea(f)||'?'} m², width ${scaleM(f)||'?'} m): ${pts.length} points, ${(f.ants||[]).length} antennas, ${(f.post||[]).length} post-install points. ${st}`}).join('\n');
   const D=p.design||{},bands=(D.bands||[]).filter(b=>b.on).map(b=>`${b.k} ${b.f||''}MHz ${b.bw||''}MHz`).join(', ');
-  const don=p.donor&&p.donor.auto?JSON.stringify(p.donor.auto).slice(0,1500):'';
-  return`Open project: "${p.name}" — site ${p.site||'-'}, client ${p.client||'-'}, building type ${p.btype||'-'}.\nAcceptance criterion: RSRP ≥ ${th.acc.rsrp} dBm at ${th.acc.pct}% of points, SINR ≥ ${th.acc.sinr} dB.\nFloors:\n${fl}\nDesign: system ${D.sys||'-'} ${D.qModel||''}, server antenna ${D.srvAnt||'-'}, antennas per CU ${D.antPerCU||'-'}, bands: ${bands||'-'}.${don?`\nDonor search results (OpenCelliD): ${don}`:''}`}catch(e){return''}}
+  const don=typeof donorSummary==='function'?donorSummary(p):'';
+  return`Open project: "${p.name}" — site ${p.site||'-'}, client ${p.client||'-'}, building type ${p.btype||'-'}.\nAcceptance criterion: RSRP ≥ ${th.acc.rsrp} dBm at ${th.acc.pct}% of points, SINR ≥ ${th.acc.sinr} dB.\nFloors:\n${fl}\nDesign: system ${D.sys||'-'} ${D.qModel||''}, server antenna ${D.srvAnt||'-'}, antennas per CU ${D.antPerCU||'-'}, bands: ${bands||'-'}.${don?`\n${don}`:''}`}catch(e){return''}}
 function sysPrompt(){const guide=KB.map(k=>`## ${k[2]}\n${k[5]}`).join('\n\n');
   return`You are the assistant built into Riwafex InSite, an indoor-coverage (IBS/DAS) survey and design app used by telecom field engineers in Saudi Arabia, mainly with Nextivity CEL-FI QUATRA 4000e (NU, HUB, CU, indoor omni antennas, donor Yagi/LPDA) and the operators STC, Mobily and Zain.
 Answer in the language the user writes in. When answering in Arabic, keep the core technical terms in English (RSRP, SINR, Donor, CU, Splitter, Link Budget…).
@@ -977,6 +977,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('#asst')
 
 /* ===== one-tap site analysis by the assistant ===== */
 const SCOPES={all:['الموقع كاملاً','Whole site'],survey:['المسح','Survey'],design:['التصميم','Design'],donor:['الـ Donor','Donor'],accept:['القبول','Acceptance']};
+function donorSummary(p){try{const D=p.donor||{},A=D.auto||{},ops=p.ops.filter(o=>o.on),L=[];const v=x=>x==null||x===''?'-':x;
+  L.push(`Donor (roof) data — building at ${v(p.lat)}, ${v(p.lon)}; tower search ${A.ts?new Date(A.ts).toISOString().slice(0,16):'not run'}${A.err?' ('+A.err+')':''}. Distances in metres, bearings in degrees true from the building.`);
+  let best=[];try{best=donorBest(p)}catch(e){}
+  for(const o of ops){const b=best.find(x=>x.o.id===o.id)||{};const meas=(D.cells||[]).filter(c=>c.opId===o.id&&c.src!=='ocid');
+    const db=(A.sites||[]).filter(x=>x.opId===o.id).sort((a,b)=>a.dk-b.dk).slice(0,5);const sw=(D.sweep||{})[o.id]||{};const bins=[];for(let i=0;i<12;i++){const x=num(sw[i]);if(x!=null)bins.push(`${i*30}°:${x}`)}
+    L.push(`- ${o.name}: chosen donor ${b.c?`${b.c.src==='ocid'?'tower database':'measured'} cell ${v(b.c.cid)} ${v(b.c.tech)} band ${v(b.c.band)} PCI ${v(b.c.pci)} RSRP ${v(b.c.rsrp)} SINR ${v(b.c.sinr)}`:'none'}${b.brg!=null?`, bearing ${Math.round(b.brg)}°, ${Math.round(b.dk*1000)} m`:''}${b.sa!=null?`, compass-sweep best ${b.sa}° (${fmt(b.sv)} dBm)`:''}.`);
+    L.push(`    measured on roof: ${meas.length?meas.slice(0,6).map(c=>`cell ${v(c.cid)} ${v(c.tech)} band ${v(c.band)} PCI ${v(c.pci)} RSRP ${v(c.rsrp)} SINR ${v(c.sinr)} RSRQ ${v(c.rsrq)} (${v(c.src)})`).join('; '):'none'}`);
+    L.push(`    tower database (OpenCelliD, nearest first): ${db.length?db.map(x=>`eNB ${x.enb} ${x.radio} ${Math.round(x.dk*1000)} m @ ${x.brg}°, ${x.cells} cell(s), ${x.samples} sample(s)`).join('; '):'none'}`);
+    L.push(`    compass sweep RSRP by direction: ${bins.length?bins.join(' '):'not done'}`)}
+  return L.join('\n')}catch(e){return''}}
 function projContextFull(){const p=S.p;if(!p)return'';try{const th=p.th,ops=p.ops.filter(o=>o.on);const out=[projContext()];
   const line=(lab,pts)=>ops.map(o=>{const bands=[...new Set(pts.flatMap(pt=>(pt.r||[]).filter(r=>r.op===o.id&&r.band).map(r=>r.band)))];
     const all=stats(pts,o.id,'best',th);if(!all.n)return`    ${o.name}: no ${lab} readings`;
@@ -987,8 +997,7 @@ function projContextFull(){const p=S.p;if(!p)return'';try{const th=p.th,ops=p.op
     if(pre.length)out.push('   PRE:\n'+line('pre',pre));if(post.length)out.push('   POST:\n'+line('post',post));
     const weak=pre.map(pt=>{const r=(pt.r||[]).filter(x=>x.rsrp!=null);if(!r.length)return null;const b=r.reduce((a,x)=>x.rsrp>a.rsrp?x:a);return{l:pt.label,loc:pt.loc,v:b.rsrp,s:b.sinr}}).filter(x=>x&&x.v<th.rsrp.fair).slice(0,12);
     if(weak.length)out.push('   weakest pre points: '+weak.map(w=>`${w.l||'?'}${w.loc?' ('+w.loc+')':''} ${fmt(w.v)} dBm / SINR ${fmt(w.s)}`).join('; '))}
-  const d=p.donor||{};const dj={};for(const k of Object.keys(d)){if(k==='cells')dj.cells=(d.cells||[]).slice(0,20);else dj[k]=d[k]}
-  const dtxt=JSON.stringify(dj);if(dtxt&&dtxt!=='{}')out.push('Donor data (cells, sweep in 30° bins per operator, auto tower search): '+dtxt.slice(0,3500));
+  const dsum=donorSummary(p);if(dsum)out.push(dsum);
   try{const fd=p.floors.map(f=>{const r=floorDesign(p,f);return`${f.name}: area ${r.area||'?'} m², estimated antennas ${r.n||'?'}, placed ${(f.ants||[]).length}, limiting band ${r.worst?r.worst.b.k:'-'} radius ${r.worst?fmt(r.worst.r,1):'-'} m`}).join('; ');out.push('Design check: '+fd)}catch(e){}
   if(p.notes)out.push('Engineer notes: '+String(p.notes).slice(0,800));
   return out.join('\n')}catch(e){return projContext()}}
@@ -1127,7 +1136,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2053</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2106</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
