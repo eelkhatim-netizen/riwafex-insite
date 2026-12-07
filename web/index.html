@@ -201,6 +201,8 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 .lib-dd .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .lib-dd .menu .dan{color:var(--p)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lib-nm{all:unset;cursor:pointer;font-size:12px;color:var(--acc);margin-inline-start:8px;padding:2px 8px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:20px;white-space:nowrap}.lib-nm:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#pname,.tph b{cursor:pointer}#pname:hover,.tph b:hover{text-decoration:underline dotted}
 .lib-empty{border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
 @media(max-width:760px){
   .lib{padding:14px 0 24px}
@@ -742,7 +744,9 @@ const verdict=(s,th)=>s.n?(s.acc>=th.acc.pct?'ok':'need'):'none';
 
 /* ---------- state ---------- */
 const S={list:[],p:null,tab:'survey',fid:null,op:'stc',metric:'rsrp',band:'best',mode:'add',zoom:1,heat:true,undo:[],dfid:null,dbi:-1,dm:'move'};
-function save(){if(!S.p)return;S.p.updated=Date.now();clearTimeout(save.t);const p=S.p;save.t=setTimeout(()=>DB.put(p),350)}
+const isAutoName=p=>!!p&&(p.autoName||/^(مسح ميداني|Site survey) \d{2}\/\d{2}\/\d{4}/.test(p.name||''));
+function autoNameFix(p){if(!isAutoName(p))return false;const nm=String(p.site||'').trim()||String(p.client||'').trim();if(!nm)return false;p.name=nm;p.autoName=true;const pn=$('#pname');if(pn&&S.p===p)pn.textContent=nm;const th=$('.tph b');if(th&&S.p===p)th.textContent=nm;return true}
+function save(){if(!S.p)return;autoNameFix(S.p);S.p.updated=Date.now();clearTimeout(save.t);const p=S.p;save.t=setTimeout(()=>DB.put(p),350)}
 const curFloor=()=>S.p.floors.find(f=>f.id===S.fid)||S.p.floors[0];
 function pushUndo(f){S.undo.push({fid:f.id,pts:JSON.stringify(f.points)});if(S.undo.length>30)S.undo.shift()}
 function undo(){const u=S.undo.pop();if(!u)return toast('لا يوجد ما يمكن التراجع عنه');const f=S.p.floors.find(x=>x.id===u.fid);if(f){f.points=JSON.parse(u.pts);save();renderTab();toast('تم التراجع')}}
@@ -809,6 +813,17 @@ const STEPS=[['survey','المسح','Heatmap لكل مشغل، اكتشاف ال
 function projProg(p){const fl=p.floors||[];return[fl.some(f=>(f.points||[]).length||(f.walks||[]).length),fl.some(f=>(f.ants||[]).length),!!(p.donor&&p.donor.cells&&p.donor.cells.length),fl.some(f=>(f.post||[]).length)]}
 
 /* ===== projects library: every project in one place — open, prediction, reports, export ===== */
+
+function renameProject(id){const p=(S.p&&S.p.id===id)?S.p:(S.list.find(x=>x.id===id)||DB.mem.get(id));if(!p)return;const b=document.createElement('div');
+  b.innerHTML=`<label class="f"><span>${HL('اسم المشروع','Project name')}</span><input data-rn="name" value="${esc(isAutoName(p)&&!p.site&&!p.client?'':p.name)}" placeholder="${HL('مثال: مستشفى المواساة — ينبع','e.g. Mouwasat Hospital — Yanbu')}"></label>
+<label class="f"><span>${HL('اسم الموقع / المبنى (يظهر على غلاف التقارير)','Site / building (shown on report covers)')}</span><input data-rn="site" value="${esc(p.site||'')}"></label>
+<label class="f"><span>${HL('العميل','Client')}</span><input data-rn="client" value="${esc(p.client||'')}"></label>`;
+  modal(HL('تسمية المشروع','Name the project'),b,[{l:HL('إلغاء','Cancel')},{l:HL('حفظ','Save'),c:'pri',fn:async()=>{const v=k=>$(`[data-rn=${k}]`,b).value.trim();
+    p.site=v('site');p.client=v('client');const nm=v('name')||p.site||p.client;if(nm){p.name=nm;p.autoName=false}p.updated=Date.now();await DB.put(p);
+    if(S.p===p){$('#pname').textContent=p.name;renderProject()}else if(S.view==='lib')renderLibrary();else renderProjects();toast(HL('تم الحفظ','Saved'))}}])}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-l=ren]');if(t){e.stopPropagation();const dd=t.closest('details');if(dd)dd.open=false;renameProject(t.dataset.id);return}
+  if(S.p&&(e.target.closest('#pname')||e.target.closest('.tph b')))renameProject(S.p.id)},true);
+
 const LIB={q:'',sort:'upd'};
 function libStats(p){const fl=p.floors||[];return{fl:fl.length,pts:fl.reduce((s,f)=>s+(f.points||[]).length,0),ants:fl.reduce((s,f)=>s+(f.ants||[]).length,0),post:fl.reduce((s,f)=>s+(f.post||[]).length,0)}}
 async function showLibrary(){S.p=null;S.view='lib';document.body.classList.remove('inproj');$('#stagebar').innerHTML='';$('#btnX').hidden=true;S.undo=[];$('#pname').textContent='';$('#btnHome').hidden=true;S.list=(await DB.all()).sort((a,b)=>b.updated-a.updated);homeNav();renderLibrary();window.scrollTo(0,0)}
@@ -816,7 +831,7 @@ function renderLibrary(){const q=LIB.q.trim().toLowerCase();let L0=S.list.filter
   const by={upd:(a,b)=>b.updated-a.updated,name:(a,b)=>String(a.name).localeCompare(String(b.name)),client:(a,b)=>String(a.client||'').localeCompare(String(b.client||''))}[LIB.sort];L0=L0.slice().sort(by);
   const ph=[HL('المسح','Survey'),HL('التصميم','Design'),'Donor',HL('القبول','Acceptance')];
   const row=p=>{const st=libStats(p),pr=projProg(p),e=esc,hasDes=st.ants>0,hasPts=st.pts>0,hasPost=st.post>0;
-    return`<tr><td><button class="nm" data-l="open" data-id="${p.id}">${e(p.name)}</button><div class="sub">${e(p.site||'—')}${p.client?' · '+e(p.client):''}${p.ref?' · <span dir="ltr">'+e(p.ref)+'</span>':''}</div></td>
+    return`<tr><td><button class="nm" data-l="open" data-id="${p.id}">${e(p.name)}</button>${isAutoName(p)&&!p.site&&!p.client?` <button class="lib-nm" data-l="ren" data-id="${p.id}">✎ ${HL('سمّ المشروع','Name it')}</button>`:''}<div class="sub">${e(p.site||'—')}${p.client?' · '+e(p.client):''}${p.ref?' · <span dir="ltr">'+e(p.ref)+'</span>':''}</div></td>
 <td class="n" data-c="${HL('الطوابق','Floors')}">${st.fl}</td><td class="n" data-c="${HL('نقاط القياس','Points')}">${st.pts}</td><td class="n" data-c="${HL('الهوائيات','Antennas')}">${st.ants}</td>
 <td data-c="${HL('المراحل','Phases')}"><div class="lib-ph" role="img" aria-label="${ph.filter((x,i)=>pr[i]).join('، ')||HL('لم يبدأ','Not started')}">${pr.map((o,i)=>`<i class="${o?'on':''}" title="${ph[i]}"></i>`).join('')}</div></td>
 <td class="n" data-c="${HL('آخر تعديل','Updated')}"><span dir="ltr">${new Date(p.updated).toLocaleDateString('en-GB')}</span></td>
@@ -826,7 +841,7 @@ function renderLibrary(){const q=LIB.q.trim().toLowerCase();let L0=S.list.filter
 <button role="menuitem" data-l="rs" data-id="${p.id}" ${hasPts?'':'disabled'}><span>${HL('تقرير المسح','Survey report')}</span><small>${hasPts?st.pts+' '+HL('نقطة','pts'):HL('لا قراءات','no readings')}</small></button>
 <button role="menuitem" data-l="rd" data-id="${p.id}"><span>${HL('تقرير التصميم و BOQ','Design report & BOQ')}</span></button>
 <button role="menuitem" data-l="ra" data-id="${p.id}" ${hasPost?'':'disabled'}><span>${HL('تقرير القبول','Acceptance report')}</span><small>${hasPost?'':HL('لا قياسات بعد','no post readings')}</small></button>
-<hr><button role="menuitem" data-l="exp" data-id="${p.id}"><span>${HL('تصدير المشروع كملف','Export project file')}</span></button>
+<hr><button role="menuitem" data-l="ren" data-id="${p.id}"><span>${HL('تسمية / تعديل البيانات','Rename / edit details')}</span></button><button role="menuitem" data-l="exp" data-id="${p.id}"><span>${HL('تصدير المشروع كملف','Export project file')}</span></button>
 <button role="menuitem" data-l="dup" data-id="${p.id}"><span>${HL('نسخة من المشروع','Duplicate')}</span></button>
 <button role="menuitem" class="dan" data-l="del" data-id="${p.id}"><span>${HL('حذف','Delete')}</span></button></div></details></div></td></tr>`};
   $('#app').innerHTML=`<div class="lib"><div class="lib-hd"><div><button class="crumb" data-l="home">← ${HL('الرئيسية','Home')}</button><h1>${HL('المشاريع','Projects')} <span class="mute" style="font-size:15px;font-weight:400">(${S.list.length})</span></h1></div>
@@ -912,14 +927,14 @@ function renderProjects(){
   <ol class="hm-steps" aria-label="${HL('مراحل العمل','Workflow')}">${HSTEPS.map((x,i)=>`<li style="--c:var(--ph${i+1})"><span class="ico">${ic(x[0])}</span><div><h3>${i+1}. ${HL(x[1],x[2])}</h3><p>${HL(x[3],x[4])}</p></div></li>`).join('')}</ol>
   <div class="hm-sec"><h2>${HL('المشاريع','Projects')}</h2>${n?`<button data-w="lib" style="margin-inline-start:auto">${HL('كل المشاريع والتقارير','All projects & reports')}</button><span class="mute">${n} ${HL(n===1?'مشروع':n===2?'مشروعان':'مشاريع',n===1?'project':'projects')}</span>`:''}</div>
   ${n?`<div class="plist">${S.list.map(p=>{const pts=p.floors.reduce((s,f)=>s+(f.points||[]).length,0);const ops=(p.ops||[]).filter(o=>o.on);const pr=projProg(p);
-    return`<article class="card pc"><div><h3>${esc(p.name)}</h3><div class="site">${esc(p.site||'—')}${p.client?' — '+esc(p.client):''}</div></div>
+    return`<article class="card pc"><div><h3>${esc(p.name)}${isAutoName(p)&&!p.site&&!p.client?` <button class="lib-nm" data-l="ren" data-id="${p.id}">✎ ${HL('سمّ المشروع','Name it')}</button>`:''}</h3><div class="site">${esc(p.site||'—')}${p.client?' — '+esc(p.client):''}</div></div>
     <div class="meta"><span><b>${p.floors.length}</b> طوابق</span><span><b>${pts}</b> نقطة قياس</span><span class="ltr">${new Date(p.updated).toLocaleDateString('en-GB')}</span></div>
     <div class="prog" role="img" aria-label="${STEPS.filter((x,i)=>pr[i]).map(x=>x[1]).join('، ')||'لم يبدأ'}">${pr.map((o,i)=>`<i class="${o?'on':''}" title="${STEPS[i][1]}"></i>`).join('')}</div>
     <div class="progl">${STEPS.map(x=>`<span>${x[1]}</span>`).join('')}</div>
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1821</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1848</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
@@ -1931,7 +1946,7 @@ async function nativeSave(name,data,mime){const n=window.InSiteNative;const b=da
 /* ---------- global actions ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
   switch(a){
-  case'newP':{const d=new Date();const p=newProject('مسح ميداني '+d.toLocaleDateString('en-GB')+' '+d.toTimeString().slice(0,5));p.floors.push(newFloor(p));await DB.put(p);S.list.unshift(p);openProject(p.id);S.mode='add';S.tab='survey';renderProject();toast('اضغط على المخطط في مكان القياس لإضافة أول نقطة');autoLoc(p,true);break}
+  case'newP':{const d=new Date();const p=newProject('مسح ميداني '+d.toLocaleDateString('en-GB')+' '+d.toTimeString().slice(0,5));p.autoName=true;p.floors.push(newFloor(p));await DB.put(p);S.list.unshift(p);openProject(p.id);S.mode='add';S.tab='survey';renderProject();toast('اضغط على المخطط في مكان القياس لإضافة أول نقطة — ويمكنك تسمية المشروع بالضغط على اسمه أعلى الشاشة');autoLoc(p,true);break}
   case'sampleP':{const p=sampleProject();await DB.put(p);S.list.unshift(p);openProject(p.id);break}
   case'importP':importProject();break;
   case'openP':openProject(id);break;
