@@ -269,6 +269,13 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 .chat-acts{display:flex;gap:6px;margin:-6px 0 12px;flex-wrap:wrap}
 .chat-acts button{min-height:30px;padding:0 10px;font-size:12px}
 </style>
+<style>
+.aihb{all:unset;box-sizing:border-box;cursor:pointer;display:none;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:9px;font-size:13px;font-weight:600;color:#fff!important;background:linear-gradient(135deg,#7C3AED,#0891B2)!important;border:0!important;box-shadow:0 6px 16px -8px #7C3AEDcc;white-space:nowrap}
+.aihb svg{width:16px;height:16px}
+.aihb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:700px){body.inproj .aihb{display:inline-flex}}
+@media(max-width:380px){.aihb span{display:none}.aihb{padding:0 9px}}
+</style>
 <header class="top">
   <button class="ib" id="btnMenu" aria-label="القائمة الرئيسية" aria-haspopup="dialog" title="القائمة الرئيسية"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <span class="brand" role="link" tabindex="0" title="الصفحة الرئيسية"><img src="icon.svg" width="28" height="28" alt="" style="border-radius:7px;display:block"><span dir="ltr">Riwafex <b>InSite</b></span></span>
@@ -277,7 +284,7 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
   <select class="thsel" id="thSel" aria-label="مظهر الواجهة" title="مظهر الواجهة"></select>
   <button class="xbtn" id="btnX" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>تصدير التقرير</span></button>
   <button id="btnHome" hidden>المشاريع</button>
-  <button class="hlpb" id="btnHelp" data-notr aria-label="المساعد" title="المساعد — Help">?</button><button class="langb" id="btnLang" data-notr title="English / العربية"></button>
+  <button class="aihb" id="btnAi" data-w="aian" aria-label="تحليل الموقع بالمساعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg><span>تحليل</span></button><button class="hlpb" id="btnHelp" data-notr aria-label="المساعد" title="المساعد — Help">?</button><button class="langb" id="btnLang" data-notr title="English / العربية"></button>
 </header>
 <dialog class="drawer" id="menu" aria-label="القائمة الرئيسية"></dialog>
 <main class="wrap" id="app"><p class="mute">جارٍ التحميل…</p></main>
@@ -958,7 +965,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnHelp')){const el=
   else if(a==='savean'){const m=AS.chat[+t.dataset.i];if(!m)return;const pid=m.an;const stamp=new Date().toLocaleString('en-GB');
     const apply=p=>{p.notes=((p.notes||'').trim()+`\n\n--- ${HL('تحليل المساعد','Assistant analysis')} ${stamp} ---\n`+m.t).trim();p.updated=Date.now()};
     (async()=>{if(S.p&&S.p.id===pid){apply(S.p);save()}else{const p=(S.list||[]).find(x=>x.id===pid)||DB.mem.get(pid);if(!p)return;apply(p);await DB.put(p)}toast(HL('تم الحفظ في ملاحظات المشروع','Saved to project notes'))})()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w=aian]');if(!b||!S.p)return;e.stopPropagation();if(typeof setSheet==='function'&&S.sheetOpen)setSheet(false);analyzeProject(S.p.id,b.dataset.s||'all')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w=aian]');if(!b||!S.p)return;e.stopPropagation();if(typeof setSheet==='function'&&S.sheetOpen)setSheet(false);analyzeProject(S.p.id,b.dataset.s||(['survey','design','donor','accept'][stageOf(S.tab)]||'all'))},true);
 document.addEventListener('change',e=>{if(!e.target.matches)return;if(e.target.matches('#asst [data-actx]'))AS.ctx=e.target.checked;if(e.target.matches('#asst [data-apid]'))AS.pid=e.target.value;if(e.target.matches('#asst [data-amodel2]')){try{localStorage.setItem('insite-claude-model',e.target.value)}catch(er){}toast(HL('النموذج: ','Model: ')+e.target.selectedOptions[0].text)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('#asst');if(el&&!el.hidden&&!document.querySelector('.ov')){closeAsst()}}});
 
@@ -1115,7 +1122,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2017</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2046</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
