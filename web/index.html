@@ -942,11 +942,16 @@ async function sendAsst(txt,opt){opt=opt||{};const ta=$('#asst [data-amsg]');con
   const msgs=AS.chat.filter(m=>!m.err).slice(-16).map(m=>({role:m.r,content:m.t}));
   const mk=opt.full?projContextFull:projContext;const pid=opt.pid||'';
   const ctx=pid?(S.p&&S.p.id===pid?mk():await withProject(pid,()=>mk())):S.p?(AS.ctx?mk():''):(AS.pid&&(S.list||[]).some(x=>x.id===AS.pid)?await withProject(AS.pid,()=>mk()):'');if(ctx){const last=msgs[msgs.length-1];last.content=`[Project data from the app — for reference]\n${ctx}\n\n[Question]\n${last.content}`}
-  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cmodel(),max_tokens:1500,system:sysPrompt(),messages:msgs})});
-    const d=await r.json().catch(()=>({}));
+  const call=mt=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cmodel(),max_tokens:mt,system:sysPrompt(),messages:msgs})});
+  const txtOf=d=>(d&&d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+  try{let r=await call(8000);let d=await r.json().catch(()=>({}));
+    /* newer models may spend the budget thinking before writing: retry once with more room */
+    if(r.ok&&!txtOf(d)&&d.stop_reason==='max_tokens'){r=await call(16000);d=await r.json().catch(()=>({}))}
+    if(r.ok&&!txtOf(d)){const why=d.stop_reason==='refusal'?HL('اعتذر النموذج عن الإجابة على هذا الطلب.','The model declined this request.'):d.stop_reason==='max_tokens'?HL('انتهت المساحة المسموحة قبل كتابة الرد — جرّب نطاقاً أصغر أو نموذجاً آخر.','The reply ran out of room before any text — try a narrower scope or another model.'):HL('لم يُرجع النموذج نصاً.','The model returned no text.');
+      console.warn('assistant empty reply',d);AS.chat.push({r:'assistant',t:why+' (stop_reason: '+(d.stop_reason||'?')+')',err:true});AS.busy=false;renderAsst();return}
     if(!r.ok){const m=d&&d.error&&d.error.message||('HTTP '+r.status);const hint=r.status===401?HL('المفتاح غير صحيح أو ملغى — احذفه وأدخل مفتاحاً جديداً.','The key is invalid or revoked — remove it and enter a new one.'):r.status===429?HL('تم تجاوز حد الاستخدام مؤقتاً — حاول بعد قليل.','Rate limit reached — try again shortly.'):r.status===400&&/credit|balance/i.test(m)?HL('الرصيد غير كافٍ — أضف رصيداً من Billing في console.anthropic.com.','Not enough credit — add credit under Billing at console.anthropic.com.'):r.status===404&&/model/i.test(m)?HL('النموذج غير متاح لحسابك — اختر نموذجاً آخر بعد حذف المفتاح وإعادة إدخاله.','The model is not available for your account — choose another one.'):'';
       AS.chat.push({r:'assistant',t:(hint?hint+'\n':'')+m,err:true})}
-    else AS.chat.push({r:'assistant',t:(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n')||'—',an:opt.pid||''})}
+    else AS.chat.push({r:'assistant',t:txtOf(d)||'—',an:opt.pid||''})}
   catch(e){AS.chat.push({r:'assistant',t:HL('تعذّر الاتصال بخدمة Claude. تحقق من الإنترنت ثم أعد المحاولة.','Could not reach Claude. Check the internet connection and try again.'),err:true})}
   AS.busy=false;renderAsst()}
 document.addEventListener('click',e=>{if(e.target.closest('#btnHelp')){const el=$('#asst');if(el&&!el.hidden)closeAsst();else openAsst();return}
@@ -1122,7 +1127,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2046</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2053</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
