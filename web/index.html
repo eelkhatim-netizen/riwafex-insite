@@ -170,7 +170,7 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 .lib{max-width:1240px;margin:0 auto;padding:22px 4px 30px}
 .lib-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .lib-hd h1{margin:0;font-size:24px;color:var(--ink)}
-.lib-hd .crumb{all:unset;cursor:pointer;font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
+.lib-hd .crumb{all:unset;cursor:pointer;font-size:13.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px 12px 5px 10px;border:1px solid var(--line);border-radius:20px}
 .lib-hd .crumb:hover{color:var(--ink)}
 .lib-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .lib-tools input[type=search]{flex:1 1 260px;min-width:0}
@@ -201,6 +201,7 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 .lib-dd .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .lib-dd .menu .dan{color:var(--p)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top .brand{cursor:pointer;border-radius:8px}.top .brand:hover{opacity:.85}.top .brand:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .lib-nm{all:unset;cursor:pointer;font-size:12px;color:var(--acc);margin-inline-start:8px;padding:2px 8px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:20px;white-space:nowrap}.lib-nm:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 #pname,.tph b{cursor:pointer}#pname:hover,.tph b:hover{text-decoration:underline dotted}
 .lib-empty{border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
@@ -222,7 +223,7 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 </style>
 <header class="top">
   <button class="ib" id="btnMenu" aria-label="القائمة الرئيسية" aria-haspopup="dialog" title="القائمة الرئيسية"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <span class="brand"><img src="icon.svg" width="28" height="28" alt="" style="border-radius:7px;display:block"><span dir="ltr">Riwafex <b>InSite</b></span></span>
+  <span class="brand" role="link" tabindex="0" title="الصفحة الرئيسية"><img src="icon.svg" width="28" height="28" alt="" style="border-radius:7px;display:block"><span dir="ltr">Riwafex <b>InSite</b></span></span>
   <span class="pname" id="pname"></span>
   <span class="sp"></span><nav class="stagebar" id="stagebar" aria-label="مراحل المشروع"></nav><span class="sp"></span><span class="hnav" id="hnav"></span>
   <select class="thsel" id="thSel" aria-label="مظهر الواجهة" title="مظهر الواجهة"></select>
@@ -824,6 +825,8 @@ function renameProject(id){const p=(S.p&&S.p.id===id)?S.p:(S.list.find(x=>x.id==
 document.addEventListener('click',e=>{const t=e.target.closest('[data-l=ren]');if(t){e.stopPropagation();const dd=t.closest('details');if(dd)dd.open=false;renameProject(t.dataset.id);return}
   if(S.p&&(e.target.closest('#pname')||e.target.closest('.tph b')))renameProject(S.p.id)},true);
 
+document.addEventListener('click',e=>{const b=e.target.closest('.top .brand');if(!b)return;e.preventDefault();if(document.getElementById('menu')?.open)return;showProjects()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.top .brand')){e.preventDefault();showProjects()}});
 const LIB={q:'',sort:'upd'};
 function libStats(p){const fl=p.floors||[];return{fl:fl.length,pts:fl.reduce((s,f)=>s+(f.points||[]).length,0),ants:fl.reduce((s,f)=>s+(f.ants||[]).length,0),post:fl.reduce((s,f)=>s+(f.post||[]).length,0)}}
 async function showLibrary(){S.p=null;S.view='lib';document.body.classList.remove('inproj');$('#stagebar').innerHTML='';$('#btnX').hidden=true;S.undo=[];$('#pname').textContent='';$('#btnHome').hidden=true;S.list=(await DB.all()).sort((a,b)=>b.updated-a.updated);homeNav();renderLibrary();window.scrollTo(0,0)}
@@ -844,7 +847,7 @@ function renderLibrary(){const q=LIB.q.trim().toLowerCase();let L0=S.list.filter
 <hr><button role="menuitem" data-l="ren" data-id="${p.id}"><span>${HL('تسمية / تعديل البيانات','Rename / edit details')}</span></button><button role="menuitem" data-l="exp" data-id="${p.id}"><span>${HL('تصدير المشروع كملف','Export project file')}</span></button>
 <button role="menuitem" data-l="dup" data-id="${p.id}"><span>${HL('نسخة من المشروع','Duplicate')}</span></button>
 <button role="menuitem" class="dan" data-l="del" data-id="${p.id}"><span>${HL('حذف','Delete')}</span></button></div></details></div></td></tr>`};
-  $('#app').innerHTML=`<div class="lib"><div class="lib-hd"><div><button class="crumb" data-l="home">← ${HL('الرئيسية','Home')}</button><h1>${HL('المشاريع','Projects')} <span class="mute" style="font-size:15px;font-weight:400">(${S.list.length})</span></h1></div>
+  $('#app').innerHTML=`<div class="lib"><div class="lib-hd"><div><button class="crumb" data-l="home"><span aria-hidden="true">${LANG==='en'?'←':'→'}</span>${HL('الصفحة الرئيسية','Home page')}</button><h1>${HL('المشاريع','Projects')} <span class="mute" style="font-size:15px;font-weight:400">(${S.list.length})</span></h1></div>
 <div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="importP">${HL('استيراد مشروع','Import project')}</button></div></div>
 <div class="lib-tools"><input type="search" id="libQ" value="${esc(LIB.q)}" placeholder="${HL('ابحث بالاسم أو الموقع أو العميل أو المرجع','Search by name, site, client or reference')}" aria-label="${HL('بحث','Search')}">
 <select id="libSort" aria-label="${HL('ترتيب','Sort')}"><option value="upd" ${LIB.sort==='upd'?'selected':''}>${HL('الأحدث تعديلاً','Recently updated')}</option><option value="name" ${LIB.sort==='name'?'selected':''}>${HL('الاسم','Name')}</option><option value="client" ${LIB.sort==='client'?'selected':''}>${HL('العميل','Client')}</option></select></div>
@@ -934,7 +937,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1848</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1854</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
