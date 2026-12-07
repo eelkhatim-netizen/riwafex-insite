@@ -871,6 +871,7 @@ const nAr=t=>String(t||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإ
 function kbSearch(q){const tk=nAr(q).split(/\s+/).filter(w=>w.length>1);if(!tk.length)return KB.map((k,i)=>({k,i,sc:0}));
   return KB.map((k,i)=>{const hay=nAr([k[1],k[2],k[3],k[4],k[5]].join(' '));const ttl=nAr(k[1]+' '+k[2]+' '+k[3]);let sc=0;for(const w of tk){if(ttl.includes(w))sc+=3;else if(hay.includes(w))sc+=1}return{k,i,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc)}
 const mdLite=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>');
+const MODELS=[['claude-sonnet-5-5','Sonnet 5.5'],['claude-haiku-5-5','Haiku 5.5'],['claude-opus-5-5','Opus 5.5'],['claude-fable-5-2','Fable 5.2']];
 const ckey=()=>{try{return localStorage.getItem('insite-claude-key')||''}catch(e){return''}};
 const cmodel=()=>{try{return localStorage.getItem('insite-claude-model')||'claude-sonnet-5-5'}catch(e){return'claude-sonnet-5-5'}};
 function openAsst(tab){let el=$('#asst');if(!el){el=document.createElement('aside');el.id='asst';el.className='asst';el.setAttribute('data-notr','');el.setAttribute('role','dialog');el.setAttribute('aria-label',HL('المساعد','Assistant'));document.body.appendChild(el)}
@@ -887,12 +888,13 @@ function renderAsst(){const el=$('#asst');if(!el||el.hidden)return;const ar=LANG
 <p>${HL('المساعد يستخدم Claude من Anthropic ويحتاج إنترنت ومفتاح API خاص بك. الدفع حسب الاستخدام ومنفصل عن اشتراك claude.ai.','The assistant uses Claude by Anthropic and needs internet and your own API key. Billing is per use and separate from a claude.ai subscription.')}</p>
 <ol><li>${HL('افتح console.anthropic.com وسجّل الدخول.','Open console.anthropic.com and sign in.')}</li><li>${HL('أضف رصيداً من Billing ثم أنشئ مفتاحاً من API Keys.','Add credit under Billing, then create a key under API Keys.')}</li><li>${HL('الصق المفتاح هنا. يُحفظ على هذا الجهاز فقط ولا يُرفع لأي مكان آخر.','Paste the key here. It stays on this device only.')}</li></ol>
 <label class="f"><span>API Key</span><input data-af data-akey type="password" autocomplete="off" placeholder="sk-ant-…" dir="ltr"></label>
-<label class="f"><span>${HL('النموذج','Model')}</span><select data-amodel><option value="claude-sonnet-5-5">Claude Sonnet 5.5 — ${HL('موصى به','recommended')}</option><option value="claude-haiku-5-5">Claude Haiku 5.5 — ${HL('أسرع وأقل تكلفة','faster, lower cost')}</option><option value="claude-opus-5-5">Claude Opus 5.5 — ${HL('الأدق للتحليل المعقد','best for complex analysis')}</option></select></label>
+<label class="f"><span>${HL('النموذج','Model')}</span><select data-amodel><option value="claude-sonnet-5-5">Claude Sonnet 5.5 — ${HL('موصى به','recommended')}</option><option value="claude-haiku-5-5">Claude Haiku 5.5 — ${HL('أسرع وأقل تكلفة','faster, lower cost')}</option><option value="claude-opus-5-5">Claude Opus 5.5 — ${HL('الأدق للتحليل المعقد','best for complex analysis')}</option><option value="claude-fable-5-2">Claude Fable 5.2 — ${HL('الأقوى (تكلفة أعلى)','most capable, higher cost')}</option></select></label>
 <div class="row" style="margin-top:8px"><button class="pri" data-aa="savekey">${HL('حفظ وتفعيل','Save and turn on')}</button></div>
 <p style="margin-top:10px">${HL('لا تشارك المفتاح في رسائل أو صور. يمكنك حذفه من هنا في أي وقت.','Do not share the key in messages or screenshots. You can remove it here at any time.')}</p></div>`}
   else{body=AS.chat.length?AS.chat.map(m=>`<div class="chat-m ${m.r==='user'?'u':m.err?'e':'a'}"><div class="bb" dir="auto">${mdLite(m.t)}</div></div>`).join('')+(AS.busy?`<div class="chat-m a"><div class="bb"><span class="typing"><i></i><i></i><i></i></span></div></div>`:'')
       :`<div class="kb-none">${HL('اسأل عن طريقة استخدام التطبيق، أو مشكلة في QUATRA، أو حلّل قراءات المشروع المفتوح.','Ask how to use the app, about a QUATRA problem, or to analyse the open project\'s readings.')}<br><br>${[HL('ليش الـ SINR ضعيف في هذا المشروع؟','Why is SINR weak in this project?'),HL('كم هوائي أحتاج لطابق 2000 م²؟','How many antennas for a 2000 m² floor?'),HL('كيف أختار اتجاه الـ Donor؟','How do I choose the donor direction?')].map(x=>`<button data-aa="ex" data-t="${esc(x)}" style="margin:4px">${esc(x)}</button>`).join('')}</div>`;
     foot=`<div class="chat-in"><textarea data-af data-amsg rows="2" placeholder="${HL('اكتب سؤالك…','Type your question…')}" dir="auto"></textarea><button class="pri" data-aa="send" ${AS.busy?'disabled':''}>${HL('إرسال','Send')}</button></div>
+<div class="chat-opt"><label>${HL('النموذج','Model')} <select data-amodel2 aria-label="${HL('النموذج','Model')}" style="width:auto;min-height:32px;padding:2px 8px;font-size:12.5px">${MODELS.map(m=>`<option value="${m[0]}" ${cmodel()===m[0]?'selected':''}>${m[1]}</option>`).join('')}</select></label></div>
 <div class="chat-opt"><label><input type="checkbox" data-actx ${AS.ctx?'checked':''} ${S.p?'':'disabled'}> ${S.p?HL('إرفاق بيانات المشروع المفتوح','Include the open project\'s data'):HL('افتح مشروعاً لإرفاق بياناته','Open a project to include its data')}</label>
 <span><button data-aa="clear">${HL('محادثة جديدة','New chat')}</button> · <button data-aa="delkey">${HL('حذف المفتاح','Remove key')}</button></span></div>`}
   el.innerHTML=`<div class="asst-hd"><h2>${HL('المساعد','Assistant')}</h2><button data-aa="close" aria-label="${HL('إغلاق','Close')}">${HL('إغلاق','Close')}</button></div>${tabs}<div class="asst-body" id="asstBody">${body}</div>${foot?`<div class="asst-foot">${foot}</div>`:''}`;
@@ -937,7 +939,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnHelp')){const el=
   else if(a==='clear'){AS.chat=[];renderAsst()}
   else if(a==='send')sendAsst();
   else if(a==='ex')sendAsst(t.dataset.t)});
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#asst [data-actx]'))AS.ctx=e.target.checked});
+document.addEventListener('change',e=>{if(!e.target.matches)return;if(e.target.matches('#asst [data-actx]'))AS.ctx=e.target.checked;if(e.target.matches('#asst [data-amodel2]')){try{localStorage.setItem('insite-claude-model',e.target.value)}catch(er){}toast(HL('النموذج: ','Model: ')+e.target.selectedOptions[0].text)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('#asst');if(el&&!el.hidden&&!document.querySelector('.ov')){closeAsst()}}});
 
 const LIB={q:'',sort:'upd'};
@@ -1050,7 +1052,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1909</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1949</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
