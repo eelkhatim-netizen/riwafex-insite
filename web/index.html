@@ -257,6 +257,17 @@ html .pc .prog i.on:nth-child(3){background:var(--ph3)}html .pc .prog i.on:nth-c
 .keycard h3{margin:0 0 6px;font-size:15px}.keycard p,.keycard li{font-size:13.5px;line-height:1.7;color:var(--mute)}
 @media(max-width:700px){.asst{width:100vw}}
 </style>
+<style>
+.aibtn{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:start;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ph3) 22%,var(--card)),color-mix(in srgb,var(--acc) 16%,var(--card)));border:1px solid color-mix(in srgb,var(--ph3) 45%,var(--line));color:var(--ink)}
+.aibtn:hover{border-color:var(--ph3)}.aibtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.aibtn .ic{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--ph3) 25%,transparent);color:var(--ph3)}
+.aibtn b{display:block;font-size:14px}.aibtn small{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.ai-scope{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.ai-scope button{min-height:30px;padding:0 10px;font-size:12px;border-radius:16px}
+.chat-acts{display:flex;gap:6px;margin:-6px 0 12px;flex-wrap:wrap}
+.chat-acts button{min-height:30px;padding:0 10px;font-size:12px}
+</style>
 <header class="top">
   <button class="ib" id="btnMenu" aria-label="القائمة الرئيسية" aria-haspopup="dialog" title="القائمة الرئيسية"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <span class="brand" role="link" tabindex="0" title="الصفحة الرئيسية"><img src="icon.svg" width="28" height="28" alt="" style="border-radius:7px;display:block"><span dir="ltr">Riwafex <b>InSite</b></span></span>
@@ -891,8 +902,8 @@ function renderAsst(){const el=$('#asst');if(!el||el.hidden)return;const ar=LANG
 <label class="f"><span>${HL('النموذج','Model')}</span><select data-amodel><option value="claude-sonnet-5-5">Claude Sonnet 5.5 — ${HL('موصى به','recommended')}</option><option value="claude-haiku-5-5">Claude Haiku 5.5 — ${HL('أسرع وأقل تكلفة','faster, lower cost')}</option><option value="claude-opus-5-5">Claude Opus 5.5 — ${HL('الأدق للتحليل المعقد','best for complex analysis')}</option><option value="claude-fable-5-2">Claude Fable 5.2 — ${HL('الأقوى (تكلفة أعلى)','most capable, higher cost')}</option></select></label>
 <div class="row" style="margin-top:8px"><button class="pri" data-aa="savekey">${HL('حفظ وتفعيل','Save and turn on')}</button></div>
 <p style="margin-top:10px">${HL('لا تشارك المفتاح في رسائل أو صور. يمكنك حذفه من هنا في أي وقت.','Do not share the key in messages or screenshots. You can remove it here at any time.')}</p></div>`}
-  else{body=AS.chat.length?AS.chat.map(m=>`<div class="chat-m ${m.r==='user'?'u':m.err?'e':'a'}"><div class="bb" dir="auto">${mdLite(m.t)}</div></div>`).join('')+(AS.busy?`<div class="chat-m a"><div class="bb"><span class="typing"><i></i><i></i><i></i></span></div></div>`:'')
-      :`<div class="kb-none">${HL('اسأل عن طريقة استخدام التطبيق، أو مشكلة في QUATRA، أو حلّل قراءات المشروع المفتوح.','Ask how to use the app, about a QUATRA problem, or to analyse the open project\'s readings.')}<br><br>${[HL('ليش الـ SINR ضعيف في هذا المشروع؟','Why is SINR weak in this project?'),HL('كم هوائي أحتاج لطابق 2000 م²؟','How many antennas for a 2000 m² floor?'),HL('كيف أختار اتجاه الـ Donor؟','How do I choose the donor direction?')].map(x=>`<button data-aa="ex" data-t="${esc(x)}" style="margin:4px">${esc(x)}</button>`).join('')}</div>`;
+  else{body=(AS.anPid?`<div class="ai-scope" role="group" aria-label="${HL('نطاق التحليل','Analysis scope')}">${Object.keys(SCOPES).map(k=>`<button data-aa="scope" data-s="${k}" ${AS.scope===k?'class="pri"':''}>${HL(SCOPES[k][0],SCOPES[k][1])}</button>`).join('')}</div>`:'')+(AS.chat.length?AS.chat.map((m,i)=>`<div class="chat-m ${m.r==='user'?'u':m.err?'e':'a'}"><div class="bb" dir="auto">${mdLite(m.show||m.t)}</div></div>${m.an&&!m.err?`<div class="chat-acts"><button data-aa="savean" data-i="${i}">${HL('حفظ في ملاحظات المشروع','Save to project notes')}</button><button data-aa="copyan" data-i="${i}">${HL('نسخ','Copy')}</button></div>`:''}`).join('')+(AS.busy?`<div class="chat-m a"><div class="bb"><span class="typing"><i></i><i></i><i></i></span></div></div>`:'')
+      :'')||`<div class="kb-none">${HL('اسأل عن طريقة استخدام التطبيق، أو مشكلة في QUATRA، أو حلّل قراءات المشروع المفتوح.','Ask how to use the app, about a QUATRA problem, or to analyse the open project\'s readings.')}<br><br>${[HL('ليش الـ SINR ضعيف في هذا المشروع؟','Why is SINR weak in this project?'),HL('كم هوائي أحتاج لطابق 2000 م²؟','How many antennas for a 2000 m² floor?'),HL('كيف أختار اتجاه الـ Donor؟','How do I choose the donor direction?')].map(x=>`<button data-aa="ex" data-t="${esc(x)}" style="margin:4px">${esc(x)}</button>`).join('')}</div>`;
     foot=`<div class="chat-in"><textarea data-af data-amsg rows="2" placeholder="${HL('اكتب سؤالك…','Type your question…')}" dir="auto"></textarea><button class="pri" data-aa="send" ${AS.busy?'disabled':''}>${HL('إرسال','Send')}</button></div>
 <div class="chat-opt"><label>${HL('النموذج','Model')} <select data-amodel2 aria-label="${HL('النموذج','Model')}" style="width:auto;min-height:32px;padding:2px 8px;font-size:12.5px">${MODELS.map(m=>`<option value="${m[0]}" ${cmodel()===m[0]?'selected':''}>${m[1]}</option>`).join('')}</select></label></div>
 <div class="chat-opt">${S.p?`<label><input type="checkbox" data-actx ${AS.ctx?'checked':''}> ${HL('إرفاق بيانات المشروع المفتوح','Include the open project\'s data')}</label>`
@@ -917,16 +928,17 @@ Do not invent readings, alarm meanings or equipment limits. If the information i
 Never ask the user to paste API keys or tokens into the chat.
 How the app works (use this to answer usage questions):
 ${guide}`}
-async function sendAsst(txt){const ta=$('#asst [data-amsg]');const q=(txt||ta?.value||'').trim();if(!q||AS.busy)return;const key=ckey();if(!key){AS.tab='ai';renderAsst();return}
+async function sendAsst(txt,opt){opt=opt||{};const ta=$('#asst [data-amsg]');const q=(txt||ta?.value||'').trim();if(!q||AS.busy)return;const key=ckey();if(!key){AS.tab='ai';renderAsst();return}
   if(!navigator.onLine){AS.chat.push({r:'user',t:q},{r:'assistant',t:HL('لا يوجد اتصال بالإنترنت. استخدم «دليل الاستخدام والحلول» حتى يعود الاتصال.','No internet connection. Use «Guide & fixes» until you are back online.'),err:true});renderAsst();return}
-  AS.chat.push({r:'user',t:q});AS.busy=true;renderAsst();
+  AS.chat.push({r:'user',t:q,show:opt.show});AS.busy=true;renderAsst();
   const msgs=AS.chat.filter(m=>!m.err).slice(-16).map(m=>({role:m.r,content:m.t}));
-  const ctx=S.p?(AS.ctx?projContext():''):(AS.pid&&(S.list||[]).some(x=>x.id===AS.pid)?await withProject(AS.pid,()=>projContext()):'');if(ctx){const last=msgs[msgs.length-1];last.content=`[Project data from the app — for reference]\n${ctx}\n\n[Question]\n${last.content}`}
+  const mk=opt.full?projContextFull:projContext;const pid=opt.pid||'';
+  const ctx=pid?(S.p&&S.p.id===pid?mk():await withProject(pid,()=>mk())):S.p?(AS.ctx?mk():''):(AS.pid&&(S.list||[]).some(x=>x.id===AS.pid)?await withProject(AS.pid,()=>mk()):'');if(ctx){const last=msgs[msgs.length-1];last.content=`[Project data from the app — for reference]\n${ctx}\n\n[Question]\n${last.content}`}
   try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cmodel(),max_tokens:1500,system:sysPrompt(),messages:msgs})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){const m=d&&d.error&&d.error.message||('HTTP '+r.status);const hint=r.status===401?HL('المفتاح غير صحيح أو ملغى — احذفه وأدخل مفتاحاً جديداً.','The key is invalid or revoked — remove it and enter a new one.'):r.status===429?HL('تم تجاوز حد الاستخدام مؤقتاً — حاول بعد قليل.','Rate limit reached — try again shortly.'):r.status===400&&/credit|balance/i.test(m)?HL('الرصيد غير كافٍ — أضف رصيداً من Billing في console.anthropic.com.','Not enough credit — add credit under Billing at console.anthropic.com.'):r.status===404&&/model/i.test(m)?HL('النموذج غير متاح لحسابك — اختر نموذجاً آخر بعد حذف المفتاح وإعادة إدخاله.','The model is not available for your account — choose another one.'):'';
       AS.chat.push({r:'assistant',t:(hint?hint+'\n':'')+m,err:true})}
-    else AS.chat.push({r:'assistant',t:(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n')||'—'})}
+    else AS.chat.push({r:'assistant',t:(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n')||'—',an:opt.pid||''})}
   catch(e){AS.chat.push({r:'assistant',t:HL('تعذّر الاتصال بخدمة Claude. تحقق من الإنترنت ثم أعد المحاولة.','Could not reach Claude. Check the internet connection and try again.'),err:true})}
   AS.busy=false;renderAsst()}
 document.addEventListener('click',e=>{if(e.target.closest('#btnHelp')){const el=$('#asst');if(el&&!el.hidden)closeAsst();else openAsst();return}
@@ -937,11 +949,59 @@ document.addEventListener('click',e=>{if(e.target.closest('#btnHelp')){const el=
   else if(a==='toai'){AS.tab='ai';renderAsst();if(AS.q&&ckey()){const q=AS.q;setTimeout(()=>sendAsst(q),0)}}
   else if(a==='savekey'){const k=($('#asst [data-akey]')?.value||'').trim();if(!/^sk-ant-/.test(k)){toast(HL('المفتاح يبدأ عادة بـ sk-ant-','Keys usually start with sk-ant-'));return}try{localStorage.setItem('insite-claude-key',k);localStorage.setItem('insite-claude-model',$('#asst [data-amodel]').value)}catch(er){}renderAsst();toast(HL('تم تفعيل المساعد','Assistant turned on'))}
   else if(a==='delkey'){confirmBox(HL('حذف مفتاح Claude من هذا الجهاز؟','Remove the Claude key from this device?'),HL('حذف','Remove'),()=>{try{localStorage.removeItem('insite-claude-key')}catch(er){}AS.chat=[];renderAsst()})}
-  else if(a==='clear'){AS.chat=[];renderAsst()}
+  else if(a==='clear'){AS.chat=[];AS.anPid='';renderAsst()}
   else if(a==='send')sendAsst();
-  else if(a==='ex')sendAsst(t.dataset.t)});
+  else if(a==='ex')sendAsst(t.dataset.t);
+  else if(a==='scope'){if(AS.anPid)analyzeProject(AS.anPid,t.dataset.s)}
+  else if(a==='copyan'){const m=AS.chat[+t.dataset.i];if(m)navigator.clipboard?.writeText(m.t).then(()=>toast(HL('تم النسخ','Copied')),()=>toast(HL('تعذّر النسخ','Copy failed')))}
+  else if(a==='savean'){const m=AS.chat[+t.dataset.i];if(!m)return;const pid=m.an;const stamp=new Date().toLocaleString('en-GB');
+    const apply=p=>{p.notes=((p.notes||'').trim()+`\n\n--- ${HL('تحليل المساعد','Assistant analysis')} ${stamp} ---\n`+m.t).trim();p.updated=Date.now()};
+    (async()=>{if(S.p&&S.p.id===pid){apply(S.p);save()}else{const p=(S.list||[]).find(x=>x.id===pid)||DB.mem.get(pid);if(!p)return;apply(p);await DB.put(p)}toast(HL('تم الحفظ في ملاحظات المشروع','Saved to project notes'))})()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w=aian]');if(!b||!S.p)return;e.stopPropagation();if(typeof setSheet==='function'&&S.sheetOpen)setSheet(false);analyzeProject(S.p.id,b.dataset.s||'all')},true);
 document.addEventListener('change',e=>{if(!e.target.matches)return;if(e.target.matches('#asst [data-actx]'))AS.ctx=e.target.checked;if(e.target.matches('#asst [data-apid]'))AS.pid=e.target.value;if(e.target.matches('#asst [data-amodel2]')){try{localStorage.setItem('insite-claude-model',e.target.value)}catch(er){}toast(HL('النموذج: ','Model: ')+e.target.selectedOptions[0].text)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('#asst');if(el&&!el.hidden&&!document.querySelector('.ov')){closeAsst()}}});
+
+
+/* ===== one-tap site analysis by the assistant ===== */
+const SCOPES={all:['الموقع كاملاً','Whole site'],survey:['المسح','Survey'],design:['التصميم','Design'],donor:['الـ Donor','Donor'],accept:['القبول','Acceptance']};
+function projContextFull(){const p=S.p;if(!p)return'';try{const th=p.th,ops=p.ops.filter(o=>o.on);const out=[projContext()];
+  const line=(lab,pts)=>ops.map(o=>{const bands=[...new Set(pts.flatMap(pt=>(pt.r||[]).filter(r=>r.op===o.id&&r.band).map(r=>r.band)))];
+    const all=stats(pts,o.id,'best',th);if(!all.n)return`    ${o.name}: no ${lab} readings`;
+    const per=bands.map(b=>{const x=stats(pts,o.id,b,th);return x.n?`${b}: n=${x.n}, RSRP avg ${fmt(x.avg)} (min ${fmt(x.min)}), SINR avg ${fmt(x.sinr)}, RSRQ avg ${fmt(x.rsrq)}, ${fmt(x.acc,0)}% ≥ ${th.acc.rsrp}`:''}).filter(Boolean).join(' | ');
+    return`    ${o.name} best-server: n=${all.n}, RSRP avg ${fmt(all.avg)} (min ${fmt(all.min)}), SINR avg ${fmt(all.sinr)}, ${fmt(all.acc,0)}% ≥ ${th.acc.rsrp} dBm${per?`\n      per band: ${per}`:''}`}).join('\n');
+  out.push('Detailed readings per floor (pre = before installation / survey, post = after installation / acceptance):');
+  for(const f of p.floors){const pre=preArr(p,f),post=postArr(p,f);out.push(`  ${f.name}: ${pre.length} pre points, ${post.length} post points`);
+    if(pre.length)out.push('   PRE:\n'+line('pre',pre));if(post.length)out.push('   POST:\n'+line('post',post));
+    const weak=pre.map(pt=>{const r=(pt.r||[]).filter(x=>x.rsrp!=null);if(!r.length)return null;const b=r.reduce((a,x)=>x.rsrp>a.rsrp?x:a);return{l:pt.label,loc:pt.loc,v:b.rsrp,s:b.sinr}}).filter(x=>x&&x.v<th.rsrp.fair).slice(0,12);
+    if(weak.length)out.push('   weakest pre points: '+weak.map(w=>`${w.l||'?'}${w.loc?' ('+w.loc+')':''} ${fmt(w.v)} dBm / SINR ${fmt(w.s)}`).join('; '))}
+  const d=p.donor||{};const dj={};for(const k of Object.keys(d)){if(k==='cells')dj.cells=(d.cells||[]).slice(0,20);else dj[k]=d[k]}
+  const dtxt=JSON.stringify(dj);if(dtxt&&dtxt!=='{}')out.push('Donor data (cells, sweep in 30° bins per operator, auto tower search): '+dtxt.slice(0,3500));
+  try{const fd=p.floors.map(f=>{const r=floorDesign(p,f);return`${f.name}: area ${r.area||'?'} m², estimated antennas ${r.n||'?'}, placed ${(f.ants||[]).length}, limiting band ${r.worst?r.worst.b.k:'-'} radius ${r.worst?fmt(r.worst.r,1):'-'} m`}).join('; ');out.push('Design check: '+fd)}catch(e){}
+  if(p.notes)out.push('Engineer notes: '+String(p.notes).slice(0,800));
+  return out.join('\n')}catch(e){return projContext()}}
+function analysisPrompt(scope){const ar=LANG!=='en';const sc=SCOPES[scope]||SCOPES.all;
+  const focus={all:ar?'كل المراحل: المسح، التصميم، الـ Donor، والقبول إن وُجد':'every phase: survey, design, donor and acceptance if present',
+    survey:ar?'قراءات المسح قبل التركيب: التغطية والجودة لكل مشغل وطابق وباند، وأين يلزم IBS':'pre-installation survey: coverage and quality per operator, floor and band, and where IBS is needed',
+    design:ar?'التصميم: عدد الهوائيات المقدّر مقابل الموضوع، الباند الحاكم، ونسبة التغطية المتوقعة':'design: estimated vs placed antennas, limiting band and expected coverage',
+    donor:ar?'الـ Donor: أفضل برج واتجاه لكل مشغل، جودة الإشارة المستقبلة (RSRP/SINR)، ومخاطر التداخل':'donor: best tower and bearing per operator, received RSRP/SINR quality and interference risk',
+    accept:ar?'القبول: مقارنة قبل/بعد التركيب لكل مشغل وطابق، هل تحقق المعيار، والنقاط التي لم تنجح':'acceptance: before/after comparison per operator and floor, whether the criterion is met, and failing points'}[scope]||'';
+  return ar?`حلّل حالة هذا الموقع بناءً على بيانات المشروع المرفقة. التركيز: ${focus}.
+أعطني:
+1) **تقييم عام** في سطرين (جاهز / يحتاج معالجة / غير مكتمل).
+2) **التغطية وجودة الإشارة** لكل مشغل (RSRP وSINR وRSRQ) مع ذكر الطوابق أو الباندات الضعيفة.
+3) **المشاكل حسب الأولوية**، كل مشكلة بالترتيب: المشكلة، السبب المحتمل، التحليل الفني، الإجراء، التوصية.
+4) **بيانات ناقصة** أحتاج أجمعها لتأكيد التحليل.
+اختصر، واعتمد على الأرقام الموجودة فقط ولا تفترض قيماً غير موجودة.`
+  :`Analyse this site from the attached project data. Focus: ${focus}.
+Give me:
+1) **Overall status** in two lines (ready / needs work / incomplete).
+2) **Coverage and signal quality** per operator (RSRP, SINR, RSRQ), naming weak floors or bands.
+3) **Issues by priority**, each as: Problem, Possible Cause, Technical Analysis, Action, Recommendation.
+4) **Missing data** I should collect to confirm the analysis.
+Be concise and use only the numbers provided — do not assume values that are not there.`}
+async function analyzeProject(id,scope){scope=scope||'all';AS.tab='ai';AS.chat=[];AS.scope=scope;AS.anPid=id;openAsst('ai');if(!ckey())return;
+  const prompt=analysisPrompt(scope);const label=(LANG!=='en'?'🔍 تحليل ':'🔍 Analyse: ')+(SCOPES[scope]||SCOPES.all)[LANG!=='en'?0:1];
+  await sendAsst(prompt,{pid:id,full:true,show:label})}
 
 const LIB={q:'',sort:'upd'};
 function libStats(p){const fl=p.floors||[];return{fl:fl.length,pts:fl.reduce((s,f)=>s+(f.points||[]).length,0),ants:fl.reduce((s,f)=>s+(f.ants||[]).length,0),post:fl.reduce((s,f)=>s+(f.post||[]).length,0)}}
@@ -960,7 +1020,7 @@ function renderLibrary(){const q=LIB.q.trim().toLowerCase();let L0=S.list.filter
 <button role="menuitem" data-l="rs" data-id="${p.id}" ${hasPts?'':'disabled'}><span>${HL('تقرير المسح','Survey report')}</span><small>${hasPts?st.pts+' '+HL('نقطة','pts'):HL('لا قراءات','no readings')}</small></button>
 <button role="menuitem" data-l="rd" data-id="${p.id}"><span>${HL('تقرير التصميم و BOQ','Design report & BOQ')}</span></button>
 <button role="menuitem" data-l="ra" data-id="${p.id}" ${hasPost?'':'disabled'}><span>${HL('تقرير القبول','Acceptance report')}</span><small>${hasPost?'':HL('لا قياسات بعد','no post readings')}</small></button>
-<hr><button role="menuitem" data-l="ren" data-id="${p.id}"><span>${HL('تسمية / تعديل البيانات','Rename / edit details')}</span></button><button role="menuitem" data-l="exp" data-id="${p.id}"><span>${HL('تصدير المشروع كملف','Export project file')}</span></button>
+<button role="menuitem" data-l="ai" data-id="${p.id}"><span>🔍 ${HL('تحليل بالمساعد','Analyse with assistant')}</span></button><hr><button role="menuitem" data-l="ren" data-id="${p.id}"><span>${HL('تسمية / تعديل البيانات','Rename / edit details')}</span></button><button role="menuitem" data-l="exp" data-id="${p.id}"><span>${HL('تصدير المشروع كملف','Export project file')}</span></button>
 <button role="menuitem" data-l="dup" data-id="${p.id}"><span>${HL('نسخة من المشروع','Duplicate')}</span></button>
 <button role="menuitem" class="dan" data-l="del" data-id="${p.id}"><span>${HL('حذف','Delete')}</span></button></div></details></div></td></tr>`};
   $('#app').innerHTML=`<div class="lib"><div class="lib-hd"><div><button class="crumb" data-l="home"><span aria-hidden="true">${LANG==='en'?'←':'→'}</span>${HL('الصفحة الرئيسية','Home page')}</button><h1>${HL('المشاريع','Projects')} <span class="mute" style="font-size:15px;font-weight:400">(${S.list.length})</span></h1></div>
@@ -984,6 +1044,7 @@ async function predReport(lang){const p=S.p,D=p.design,e=esc,X=(a,b)=>L(lang,a,b
   return repDoc(lang,X('Coverage Prediction','توقع التغطية (Prediction)'),[[X('Client','العميل'),p.client],[X('Ref.','المرجع'),p.ref],[X('System','النظام'),'CEL-FI QUATRA '+(D.qModel||'')],[X('Date','التاريخ'),today()]],body)}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-l]');if(!t)return;const k=t.dataset.l,id=t.dataset.id;const dd=t.closest('details');if(dd)dd.open=false;
   if(k==='home'){showProjects();return}
+  if(k==='ai'){analyzeProject(id,'all');return}
   if(k==='open'){openProject(id);return}
   if(k==='exp'){exportProject(id);return}
   if(k==='del'){const p=S.list.find(x=>x.id===id);confirmBox(HL('حذف المشروع "','Delete project "')+(p?.name||'')+HL('" نهائياً؟ صدّره أولاً إن احتجت نسخة.','" permanently? Export it first if you need a copy.'),HL('حذف','Delete'),async()=>{await DB.del(id);showLibrary()});return}
@@ -1053,7 +1114,7 @@ function renderProjects(){
     <div class="ops">${ops.map(o=>`<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('')}</div>
     <div class="row"><button class="pri" data-a="openP" data-id="${p.id}">فتح</button><button data-a="expP" data-id="${p.id}">تصدير</button><button class="dan" data-a="delP" data-id="${p.id}">حذف</button></div></article>`}).join('')}</div>`
   :`<div class="hm-empty"><div><h3>${HL('ابدأ أول مشروع','Start your first project')}</h3><p>${HL('ابدأ المسح مباشرة — تفاصيل الموقع تدخلها عند تصدير التقرير.','Start surveying right away — site details are entered when you export the report.')}</p></div><div class="row"><button class="pri" data-a="newP">+ ${HL('مشروع جديد','New project')}</button><button data-a="sampleP">${HL('فتح مشروع تجريبي','Open sample project')}</button></div></div>`}
-  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-1955</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
+  <footer class="hm-foot"><span>Riwafex InSite — Survey · Design · Donor · Acceptance · <b dir="ltr">${HL('الإصدار','Version')} 2026.12.07-2005</b></span><span>Riwafex · Communication &amp; Information Technology</span></footer></div>`;
 }
 async function openProject(id){const p=S.list.find(x=>x.id===id)||DB.mem.get(id);if(!p)return;S.p=ensureP(p);S.undo=[];S.fid=p.floors[0]?.id||null;const on=p.ops.filter(o=>o.on);S.op=on[0]?.id||'stc';S.band='best';S.tab=p.floors.length?'survey':'info';renderProject()}
 function sampleProject(){
@@ -1112,7 +1173,9 @@ function hudSims(){const n=NATIVE();if(!n)return'<div class="none">القراء�
   const th=S.p?S.p.th:DEF_TH;return sn.sims.slice(0,2).map((sm,i)=>{const r=(sm.cells||[]).find(c=>c.reg);const k=r?(r.tech==='NR'?(nrFromA(r.earfcn||0)?.k||'NR'):(lteFromE(r.earfcn??-1)?.k||'')):'';
     return`${i?'<span class="sep"></span>':''}<div class="sim"><small>SIM ${(sm.slot??i)+1} · ${esc(sm.carrier||'—')}${k?' · '+esc(k):''}</small><b class="${r&&r.rsrp!=null?klass('rsrp',r.rsrp,th):''}">${r&&r.rsrp!=null?r.rsrp+' dBm':'—'}</b><small>${r?'SINR '+(r.sinr!=null?r.sinr+' dB':'—'):'بدون خدمة'}</small></div>`}).join('')}
 function hudHTML(){return`<div class="hud"><div class="sims">${hudSims()}</div><button class="logp" data-w="log"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>تسجيل نقطة</button></div>`}
-function panelHTML(sheet){const p=S.p,cur=stageOf(S.tab),secs=secCards();
+function panelHTML(sheet){return aiBtnHTML()+panelHTML0(sheet)}
+function aiBtnHTML(){const k=stageOf(S.tab),sc=['survey','design','donor','accept'][k]||'all';return`<button class="aibtn" data-w="aian" data-s="${sc}"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></span><span><b>${HL('تحليل الموقع بالمساعد','Analyse site with the assistant')}</b><small>${HL('التغطية والإشارة والـ Donor والتوصيات','Coverage, signal, donor and recommendations')}</small></span></button>`}
+function panelHTML0(sheet){const p=S.p,cur=stageOf(S.tab),secs=secCards();
   const pages=cur>=0?PHASES[cur][1]:['settings'];
   return`${sheet?'':`<div class="tph"><b>${esc(p.name)}</b><small>${esc(p.site||'—')}${p.client?' · '+esc(p.client):''}</small></div>`}
   <h4>${cur>=0?esc(PHASES[cur][0]):'الإعدادات'}</h4><div class="tl">${pages.map(t=>`<button data-a="tab" data-v="${t}" aria-current="${S.tab===t}">${ic(SUBT_IC[t]||'settings')}<span>${SUBT[t]||MLAB[t]||'إعدادات المشروع ومكتبة المكونات'}</span></button>`).join('')}</div>
